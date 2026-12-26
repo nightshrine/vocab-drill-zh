@@ -13,7 +13,7 @@ from zh import align
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVELS = 7
-OTHER = {"呀|ya"}                                 # 似た語に出てくる、表（呀 yā）とは別の読みの語
+OTHER = {"呀|ya", "精神|jīngshén", "转|zhuàn"}             # 似た語・反対の語に出てくる、まだ見出しに無い読みの語（呀 は表では yā）
 VERB = {"打电话", "下雨", "做饭", "感兴趣"}       # 品詞の欄が空の語のうち、動詞として数えるもの
 
 

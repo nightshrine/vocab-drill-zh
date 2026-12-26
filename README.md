@@ -8,7 +8,7 @@
 
 ### 単語（Home / Words）
 
-- HSK 1〜4 級の 2,000 語（1 級 300、2 級 200、3 級 500、4 級 1,000）。5〜9 級はこれから足します
+- HSK 1〜5 級の 3,600 語（1 級 300、2 級 200、3 級 500、4 級 1,000、5 級 1,600）。6〜9 級はこれから足します
 - カードには、簡体字・声調記号つきの拼音・日本語の意味・例文（拼音と日本語訳つき）・似た語と反対の語。日本語と同じ字で意味が違う語には注意書き
 - 1 回に学ぶ語数を選んで、カード（または一覧）で学習。Space で答え、K = 知っている、L = 完全に覚えた、J = 知らない
 - 覚えた語は 3・7・14・30 日後に復習。3 回目の復習からは、日本語を見て中国語を思い出すカードになる。最後の復習を越えると定着し、その 90 日後と、さらに 180 日後にもう一度確かめる
@@ -60,7 +60,7 @@ Python には `onnxruntime` `numpy` `pypinyin` `sherpa-onnx`、ほかに `node` 
 
 - 語と級: 2025 年 11 月に公表された新しい HSK の大綱（1 級 300・2 級 500・3 級 1,000・4 級 2,000・5 級 3,600・6 級 5,400・7–9 級 11,000 語。いずれも累計）。[hsk30](https://pypi.org/project/hsk30/)（[harukicoder/hsk30](https://github.com/harukicoder/hsk30)、MIT License）と [krmanik/HSK-3.0](https://github.com/krmanik/HSK-3.0)（CC BY-SA 4.0）を突き合わせた
 - 拼音・品詞: krmanik/HSK-3.0（CC BY-SA 4.0）
-- 頻度の順位: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary)（MIT License）
+- 頻度の順位: [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary)（MIT License）。そこに無い語は、[jieba](https://github.com/fxsjy/jieba)（MIT License）の辞書の出現数から位置を見積もった
 - 日本語の意味・注意書き・例文・訳・似た語・反対の語、Grammar の文: このアプリのために AI（Claude）が書いたもの。間違いが残っているかもしれません
 
 単語データ（`data/` と `site/index.html` の中の単語の部分）は、もとに合わせて [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) です。

@@ -26,7 +26,7 @@ def han(s):
 def simplified(s):
     """簡体字の基本の字（GB2312）だけか。繁体字・日本の字体が混ざると外れる"""
     bad = []
-    for c in s:
+    for c in s.replace("啰", ""):      # 啰（啰唆）は、いまの規範の字だが GB2312 には無い
         try:
             c.encode("gb2312")
         except UnicodeEncodeError:
@@ -82,8 +82,12 @@ def check(b, d):
         n = len(han(d["e"]))
         if n < 4 or n > {1: 14, 2: 16, 3: 20, 4: 22}.get(b["l"], 26):
             y.append(f"例文の長さ {n} 字")
-        for a, c in zip(al, al[1:]):      # 一・不 の声調の変化（表示も変える決まり）
+        for z, a, c in zip([None] + al, al, al[1:]):      # 一・不 の声調の変化（表示も変える決まり）
             t = c[2]
+            if z and z[4] == a[4] != c[4]:    # 不得不・要不 のように 不 で終わる語は、語の読みのまま
+                continue
+            if t == 5 and a[4] == c[4]:       # 可不是 kěbúshi のように、後ろの字が軽くなった語は、語の読みのまま
+                continue
             if a[0] == "不" and a[2] != 5 and not a[5] and (a[2] == 2) != (t == 4):
                 x.append(f"不{c[0]} の声調")
     except ValueError as err:
