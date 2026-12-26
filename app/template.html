@@ -1318,7 +1318,7 @@ function renderHome() {
 
   $("#view").innerHTML = `
   ${fresh ? `<section class="welcome">
-    <h1>${num(st.total)} Chinese words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1]}</h1>
+    <h1>${num(st.total)} Chinese words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1].replace("7–", "")}</h1>
     <ol>
       <li>Choose how many words to study and press <b>Start</b>. New words begin at HSK 1 and go up, the most frequent first.</li>
       <li>On each card press <kbd>K</kbd> if you know it, <kbd>L</kbd> if you know it perfectly (master), <kbd>J</kbd> if you don't.</li>
@@ -1763,6 +1763,7 @@ function mark(kind) {
   }
 }
 function finishDrill() {
+  if (!D()) return;   // already saved: the next page is not drawn yet
   started = false;
   if (box === "gcur") { commitGrammar(); showLast = true; go("grammar"); } else { commit(); fresh = true; go("report"); }
   if (sync.config()) syncSoon(0);
@@ -2008,6 +2009,8 @@ function filterWords() {
     seen: (a, b) => R(b.k)[2] - R(a.k)[2] || py(a, b),
   };
   rows.sort(sorts[WF.sort]);
+  const exact = e => e.w === qq || e.fp === flat(qq);
+  if (qq) rows.sort((a, b) => exact(b) - exact(a));                       // the word itself comes before words that only contain it
   $("#wst").innerHTML = ST_NAMES.map(([k, n]) => `<button class="${WF.st === k ? "on" : ""}" aria-pressed="${WF.st === k}" data-st="${k}">${n}<small>${num(cnt[k] || 0)}</small></button>`).join("");
   $("#wlvl").innerHTML = [["all", "All"]].concat(HAVE.map(l => [l, l])).map(([k, n]) => `<button class="${WF.lv === k ? "on" : ""}" aria-pressed="${WF.lv === k}" data-lvl="${k}"${k === "all" ? "" : ` aria-label="HSK ${k}" title="HSK ${k}"`}>${n}</button>`).join("");
   $("#wcount").textContent = `${num(rows.length)} word${rows.length !== 1 ? "s" : ""}`;
@@ -2239,7 +2242,7 @@ function renderSettings() {
       <div class="acts"><button class="danger" data-act="reset">Erase all progress</button></div>
       ${syncSection()}
       <h2 style="margin-top:36px">About</h2>
-      <div class="sub">${num(st.total)} words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1]}, and ${num(GRAM.length)} sentences on the Grammar page. Built ${fmtDate(DATA.built)}.</div>
+      <div class="sub">${num(st.total)} words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1].replace("7–", "")}, and ${num(GRAM.length)} sentences on the Grammar page. Built ${fmtDate(DATA.built)}.</div>
       <div class="sub" style="margin-top:8px">Words and levels: the HSK 3.0 syllabus of November 2025, from <a href="https://pypi.org/project/hsk30/" target="_blank" rel="noopener">hsk30</a> (MIT) and <a href="https://github.com/krmanik/HSK-3.0" target="_blank" rel="noopener">HSK-3.0</a> by krmanik (CC BY-SA 4.0). Order by frequency: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT). Meanings, notes, example sentences, and similar and opposite words were written by AI for this app, and may contain mistakes.</div>
       <div class="sub" style="margin-top:8px">Voice: <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh" target="_blank" rel="noopener">Kokoro-82M-v1.1-zh</a> (Apache 2.0), a synthetic voice.</div>
       <div class="sub" style="margin-top:8px">The English app: <a href="https://nightshrine.github.io/vocab-drill/">Vocab Drill</a>. Its record is kept separately.</div>

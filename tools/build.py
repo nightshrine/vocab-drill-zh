@@ -13,6 +13,7 @@ from zh import align
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVELS = 7
+OTHER = {"呀|ya"}                                 # 似た語に出てくる、表（呀 yā）とは別の読みの語
 VERB = {"打电话", "下雨", "做饭", "感兴趣"}       # 品詞の欄が空の語のうち、動詞として数えるもの
 
 
@@ -65,7 +66,7 @@ def words(path):
     def rel(w, s):
         zh, py, m = s.split("|")
         hit = [x for x in by.get(zh, []) if flat(x["py"]) == flat(py)]
-        if by.get(zh) and not hit:
+        if by.get(zh) and not hit and f"{zh}|{py}" not in OTHER:
             raise SystemExit(f"{w['k']}: 似た語・反対の語の読みが見出しと違う: {s}")
         return [zh, py, m] + ([hit[0]["k"]] if hit else [])
 

@@ -80,7 +80,7 @@ def check(b, d):
         elif not ok:
             x.append(f"見出し語の読みが {b['py']} と違う")
         n = len(han(d["e"]))
-        if n < 4 or n > {1: 14, 2: 16, 3: 20}[b["l"]]:
+        if n < 4 or n > {1: 14, 2: 16, 3: 20, 4: 22}.get(b["l"], 26):
             y.append(f"例文の長さ {n} 字")
         for a, c in zip(al, al[1:]):      # 一・不 の声調の変化（表示も変える決まり）
             t = c[2]
@@ -120,6 +120,21 @@ def check(b, d):
     return x, y
 
 
+def alike(got, least=.5):
+    """2 字ずつの並びが半分以上同じ例文の組（4 級から上）"""
+    where, out = collections.defaultdict(list), []
+    pairs = lambda e: {e[i:i + 2] for i in range(len(e) - 1)}
+    for n in sorted(got):
+        g = pairs(got[n].get("e", ""))
+        hit = collections.Counter(o for x in g for o in where[x])
+        for o, c in hit.items():
+            if n > 1000 and c / (len(g) + len(pairs(got[o]["e"])) - c) >= least:
+                out.append((got[n], got[o]))
+        for x in g:
+            where[x].append(n)
+    return out
+
+
 def main():
     data = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
     files = sys.argv[1:] or [os.path.join(data, "base.json"), os.path.join(data, "words.jsonl")]
@@ -156,6 +171,16 @@ def main():
         if len(w) > 1:
             print(f"× 同じ例文: {e} {w}")
             nx += 1
+    for d, o in alike(got):
+        print(f"△ {d['n']} {d['w']}: 例文が {o['n']} {o['w']} と似すぎ: {d['e']} / {o['e']}")
+        ny += 1
+    same = collections.defaultdict(list)          # 日本語から思い出すカードで、どちらの語か分からなくなる
+    for n in sorted(got):
+        same[got[n].get("m")].append(got[n])
+    for m, v in same.items():
+        if len(v) > 1 and base[v[-1]["n"]]["l"] > 3:
+            print(f"△ {v[-1]['n']} {v[-1]['w']}: 意味の書き方が同じ: {m} {[x['w'] for x in v[:-1]]}")
+            ny += 1
     print(f"{len(got)} 語 · 直すもの {nx} · 見て決めるもの {ny}")
 
 

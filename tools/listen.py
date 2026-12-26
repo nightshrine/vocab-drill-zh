@@ -57,7 +57,8 @@ def distance(kind, han, py, text):
         m = difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
         bits = [(a[i:j], b[k:l]) for op, i, j, k, l in m if op != "equal"]
         say = lambda t: plain("".join(lazy_pinyin(t, style=Style.NORMAL, v_to_u=True)))
-        return round(sum(max(len(x), len(y)) for x, y in bits if say(x) != say(y)) / len(a), 3)
+        de = lambda x, y: set(x + y) <= set("的地得") and len(x) == len(y) and re.search(r"(^|[^a-zü])de([^a-zü]|$)|[a-z]de([^a-zü]|$)", py)   # 的・地・得 は同じ音
+        return round(sum(max(len(x), len(y)) for x, y in bits if say(x) != say(y) and not de(x, y)) / len(a), 3)
     return 0 if want == got else round(1 - difflib.SequenceMatcher(None, want, got, autojunk=False).ratio(), 3) or .001
 
 
