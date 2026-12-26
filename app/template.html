@@ -1,0 +1,2438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f4f0">
+<title>Vocab Drill 中文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='%23d91f37'/%3E%3Cpath d='M9 11h14v7H9zM16 6.500v19.500' fill='none' stroke='%23fffefb' stroke-width='2.600'/%3E%3C/svg%3E">
+<!-- Gentium has every pinyin letter with its tone mark; Noto Serif SC is a simplified Chinese typeface. Without a connection the page falls back to system fonts and works the same. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&family=Noto+Serif+SC:wght@400;700&display=swap">
+<script>try { const t = localStorage.getItem("vocab-zh:theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<style>
+/* A two-colour dictionary. Black = the book. Red = the answer (and the red sheet that hides it), and what you learned just now.
+   Blue = your own ink: grey pencil (seen) → blue (learning) → dark blue (mastered). In the dark theme the ink gets lighter instead. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f4f0, #16171b); --page: light-dark(#fffefb, #212329); --ink: light-dark(#17181c, #ecebe6);
+  --sub: light-dark(#5d606b, #a0a3ae); --line: light-dark(#d9d9d1, #34363e); --rule: light-dark(#17181c, #83858f);
+  --wash: light-dark(rgba(23, 24, 28, .05), rgba(255, 255, 255, .06));
+  --red: light-dark(#c4182f, #ff7a83); --sheet: light-dark(#d91f37, #ad2338); --hot: light-dark(#e0243c, #ff5f6c);
+  --seen: light-dark(#9da7bf, #525a70); --learn: light-dark(#4a6ed8, #5f86f2); --mast: light-dark(#1b2c86, #c9d6ff); --blank: light-dark(#e2e2da, #2b2e36);
+  --on-learn: light-dark(#ffffff, #0c1020); --on-mast: light-dark(#ffffff, #0c1020);
+  --edge: light-dark(#dcdcd3, #111216); --shade: light-dark(rgba(40, 42, 52, .20), rgba(0, 0, 0, .55));
+  --late: light-dark(#b4470a, #b84d10); --good: light-dark(#17734a, #1b7c50);
+  --f-ui: "Alegreya Sans", "Gill Sans", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+  --f-word: "Gentium Book Plus", "Iowan Old Style", Palatino, Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --f-zh: "Noto Serif SC", "Songti SC", STSong, SimSun, "Noto Serif CJK SC", serif;   /* simplified Chinese: never a Japanese font, some characters look different */
+  --f-ja: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --f-jas: "Hiragino Sans", "Yu Gothic UI", Meiryo, "Noto Sans JP", sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--f-ui); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: var(--sheet); color: #fff; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--learn); outline-offset: 2px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: 28px; }
+a { color: inherit; text-decoration-color: var(--sub); text-underline-offset: 3px; }
+
+/* running head, with the double rule of a dictionary page */
+header.top { position: sticky; top: 0; z-index: 6; background: var(--bg); }
+header.top .bar { display: flex; align-items: baseline; gap: 4px 26px; min-height: 58px; padding-top: 15px; padding-bottom: 9px; position: relative; }
+header.top .bar::after { content: ""; position: absolute; left: 28px; right: 28px; bottom: 0; height: 5px; border-top: 2.5px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.brand { font: 700 23px/1.2 var(--f-word); text-decoration: none; white-space: nowrap; }
+nav { display: flex; gap: 20px; }
+nav a { text-decoration: none; color: var(--sub); font-weight: 500; font-size: 18px; padding: 2px 0; }
+nav a:hover { color: var(--ink); }
+nav a.on { color: var(--ink); font-weight: 800; }
+#hv { margin-left: auto; color: var(--sub); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+main.wrap { padding-top: 26px; padding-bottom: 110px; }
+
+button, select, input { font: inherit; color: var(--ink); }
+button { border: 1px solid var(--line); background: var(--page); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 500;
+  transition: background .12s, border-color .12s; }
+button:hover:not(:disabled) { border-color: var(--sub); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--sheet); border-color: var(--sheet); color: #fff; font-weight: 800; }
+button.primary:hover:not(:disabled) { border-color: var(--sheet); filter: brightness(1.07); }
+button.big { font-size: 21px; padding: 13px 24px; }
+button.danger { border-color: var(--red); color: var(--red); background: transparent; }
+button.plain { border-color: transparent; background: transparent; }
+select, input[type=text], input[type=password], input[type=number], input[type=date], input[type=search] { border: 1px solid var(--line); background: var(--page);
+  padding: 7px 10px; border-radius: 6px; font-size: 16px; }
+kbd { display: inline-block; font: 500 13px/1 var(--f-ui); border: 1px solid currentColor; border-radius: 4px; padding: 3px 6px 2px; opacity: .72; }
+button kbd { margin-left: 9px; vertical-align: 1px; }
+@media (hover: none) and (pointer: coarse) { button kbd, .sheet kbd { display: none; } }
+.spk { width: 1em; height: 1em; fill: currentColor; vertical-align: -.14em; }
+.spk .wv { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+h2 { font: 700 24px/1.25 var(--f-word); margin: 0; text-wrap: balance; }
+h3 { font: 700 19px/1.3 var(--f-word); margin: 0 0 10px; }
+.sub { color: var(--sub); }
+.sub b { color: var(--ink); font-weight: 700; }
+.nums, .num { font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- home ---------- */
+.lead { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); gap: 30px 56px; align-items: start; }
+.lead > .strip { grid-column: 1 / -1; margin-right: 18px; }
+.count { font: 700 clamp(84px, 10vw, 132px)/.95 var(--f-word); letter-spacing: -.035em; margin: 0 0 6px -5px; font-variant-numeric: lining-nums; }
+.size { font-size: 21px; line-height: 1.4; margin: 0; }
+.size b { font-weight: 800; }
+.block { border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 46px; }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.figs > div { padding: 2px 22px; border-left: 1px solid var(--line); }
+.figs > div:first-child { padding-left: 0; border-left: 0; }
+.figs .lab { font-weight: 700; }
+.figs .val { font: 700 46px/1.1 var(--f-word); font-variant-numeric: lining-nums; }
+.figs .val small { font: 500 19px/1 var(--f-ui); color: var(--sub); }
+.figs .sub { font-size: 16px; line-height: 1.35; }
+.meter { height: 7px; border-radius: 4px; background: var(--blank); overflow: hidden; margin: 8px 0; }
+.meter i { display: block; height: 100%; background: var(--learn); border-radius: 0 4px 4px 0; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols > section { padding: 0 28px; border-left: 1px solid var(--line); }
+.cols > section:first-child { padding-left: 0; border-left: 0; } .cols > section:last-child { padding-right: 0; }
+
+/* the word card: a paper card on a ring. The stack behind it gets thinner as fewer words are left */
+.ringcard { position: relative; margin-left: 16px; }
+.wcard { position: relative; background: var(--page); border-radius: 9px; padding: 24px 30px 24px 66px; box-shadow: var(--stack, 0 0 0 transparent), 0 20px 34px -16px var(--shade), 0 2px 5px var(--shade); }
+.wcard::before { content: ""; position: absolute; left: 20px; top: 50%; width: 21px; height: 21px; margin-top: -10.5px; border-radius: 50%; background: var(--bg);
+  box-shadow: inset 1px 2px 3px var(--shade); }
+.ring { position: absolute; z-index: 2; left: -19px; top: 50%; width: 54px; height: 66px; margin-top: -33px; pointer-events: none; }
+.ring path { fill: none; }
+.ring circle { fill: light-dark(#8d9099, #6d707a); } .ring .r1 { stroke: light-dark(#8d9099, #6d707a); stroke-width: 5.5; } .ring .r2 { stroke: light-dark(#e9eaee, #b9bcc6); stroke-width: 1.8; }
+.sizes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+#startcard { padding-left: 62px; padding-right: 26px; } #startcard .sizes { flex-wrap: nowrap; gap: 4px; } #startcard .chip { flex: 1 1 34px; min-width: 0; }
+.chip { padding: 5px 0; min-width: 45px; text-align: center; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; background: transparent; }
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.sizes input { flex: 0 0 64px; width: 64px; padding: 5px 8px; -moz-appearance: textfield; appearance: textfield; } .sizes input::-webkit-inner-spin-button { display: none; }
+#startcard .sub { margin: 0 0 16px; line-height: 1.4; }
+#startcard .big { width: 100%; }
+#startcard .bigt { font: 700 32px/1.2 var(--f-word); margin: 4px 0 2px; }
+#startcard .plain { width: 100%; margin-top: 6px; color: var(--sub); }
+.welcome { margin-bottom: 38px; max-width: 820px; }
+.welcome h1 { font: 700 40px/1.12 var(--f-word); margin: 0 0 12px; text-wrap: balance; }
+.welcome ol { margin: 0 0 14px; padding-left: 1.2em; }
+.welcome .chip { padding: 7px 15px; }
+
+/* charts */
+/* the band that says behind or on track: its two colours are used for nothing else */
+.pace { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 24px; align-items: center; color: #fff; border-radius: 9px; padding: 13px 20px 13px 18px; margin-bottom: 14px; }
+.pace.late { background: var(--late); } .pace.good { background: var(--good); }
+.pace h2 { display: flex; align-items: center; gap: 11px; font-size: 46px; line-height: 1.1; white-space: nowrap; } .pace svg { width: .84em; height: .84em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pace .how { text-align: right; line-height: 1.3; } .pace .how b { display: block; font: 700 27px/1.15 var(--f-word); } .pace .how span { font-size: 16px; }
+.pace .gauge { grid-column: 1 / -1; position: relative; height: 11px; border-radius: 3px; background: rgba(255, 255, 255, .28); margin-top: 11px; } .pace .gauge i { position: absolute; inset: 0 auto 0 0; background: #fff; border-radius: 3px 0 0 3px; animation: grow .8s .25s cubic-bezier(.2, .8, .3, 1) backwards; }
+.pace .gauge u { position: absolute; top: -4px; width: 4px; height: 19px; margin-left: -4px; background: #fff; box-shadow: 0 0 0 2px var(--late); } .pace.good .gauge u { box-shadow: 0 0 0 2px var(--good); }
+.pace .ends { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 17px; margin-top: 5px; } .pace .ends b { font-weight: 800; }
+.closer { margin: 0; font-size: 18px; } @keyframes grow { from { width: 0; } }
+.chart .fore.late { stroke: light-dark(var(--late), #f08a45); } .chart .fore.good { stroke: light-dark(var(--good), #45b983); }
+.chead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 24px; }
+.chead > div:first-child { flex: 1 1 330px; } .pace + .chead > div:first-child { flex-basis: 190px; } .pace + .chead { align-items: center; } .pace + .chead p { margin: 0; line-height: 1.35; }
+.chead p { margin: 3px 0 0; }
+.switch { display: flex; border: 1px solid var(--line); border-radius: 6px; background: var(--page); overflow: hidden; }
+.switch button { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; font-size: 16px; }
+.switch button + button { border-left: 1px solid var(--line); }
+.switch button.on { background: var(--ink); color: var(--page); font-weight: 700; }
+.chart { margin-top: 12px; }
+.chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.chart text { font: 500 14px var(--f-ui); fill: var(--sub); font-variant-numeric: lining-nums tabular-nums; }
+.chart .strong { fill: var(--ink); font-weight: 800; font-size: 16px; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { stroke: var(--sub); stroke-width: 1; }
+.chart .lvl { stroke: var(--sub); stroke-width: 1; opacity: .38; }
+.chart .line { fill: none; stroke: var(--learn); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .fore { stroke: var(--learn); stroke-width: 2.5; stroke-dasharray: 1 6; stroke-linecap: round; }
+.chart .need { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .area { fill: var(--learn); opacity: .1; }
+.chart.hold svg { opacity: 0; } .chart.draw .line { stroke-dasharray: 1; animation: line 1.3s cubic-bezier(.4, 0, .2, 1) backwards; } .chart.draw .col { transform-box: fill-box; transform-origin: 50% 100%; animation: col .7s cubic-bezier(.2, .8, .3, 1) backwards; }
+.chart.draw .area, .chart.draw .dot, .chart.draw .strong { animation: seen .5s 1s backwards; }
+@keyframes line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } } @keyframes col { from { transform: scaleY(0); } } @keyframes seen { from { opacity: 0; } }
+.chart .dot { fill: var(--learn); stroke: var(--bg); stroke-width: 2; }
+.chart .aim { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+.chart .col { fill: var(--learn); } .chart .col.off { fill: var(--seen); }
+.empty { color: var(--sub); padding: 34px 0; border-block: 1px solid var(--line); text-align: center; }
+details.tbl { margin-top: 8px; font-size: 16px; }
+details.tbl summary { color: var(--sub); cursor: pointer; width: fit-content; }
+details.tbl .scroll { max-height: 240px; overflow: auto; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: lining-nums tabular-nums; }
+th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--line); font-weight: 400; }
+th { color: var(--sub); } th:first-child, td:first-child { text-align: left; }
+
+/* every word as one square */
+.legend { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0 16px; color: var(--sub); }
+.legend i, .st { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 7px; }
+.legend b { color: var(--ink); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; margin-left: 4px; }
+.k-m { background: var(--mast); } .k-l { background: var(--learn); } .k-s { background: var(--seen); } .k-n { background: var(--blank); } .k-h { background: var(--hot); }
+.mrow { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 18px; margin-bottom: 12px; align-items: start; }
+.mlv { display: block; text-align: left; border: 0; background: none; padding: 0; line-height: 1.2; }
+.mlv b { font: 700 25px/1 var(--f-word); display: block; }
+.mlv span { color: var(--sub); font-size: 16px; font-variant-numeric: lining-nums tabular-nums; }
+.mlv:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.mbox { position: relative; }
+.mbox canvas { display: block; width: 100%; cursor: pointer; }
+.mbox i { position: absolute; border: 2px solid var(--ink); border-radius: 3px; pointer-events: none; }
+
+/* the level pyramid, standing on a ground line. --u is the height of a waiting tier */
+.phead { display: flex; align-items: flex-end; gap: 6px 22px; margin-bottom: 20px; }
+.phead .count { flex: none; font-size: 104px; margin-bottom: 0; } .phead .size { line-height: 1.25; } .phead .sub { margin: 4px 0 0; line-height: 1.35; text-wrap: balance; }
+.pyr { --u: 52px; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .08); border-bottom: 2.5px solid var(--rule); }
+.tier { position: relative; height: calc(var(--u) * var(--t)); background: var(--blank); color: var(--sub); clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% 100%, 0 100%); cursor: default;
+  animation: rise .45s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 60ms) both; }
+.tier, .tier .ink { display: flex; align-items: center; justify-content: center; gap: 11px; white-space: nowrap; }
+.tier .ink { position: absolute; inset: 0; animation: pour .7s cubic-bezier(.3, .7, .2, 1) calc(var(--i) * 60ms + 260ms) backwards; } .tier .ink.k-h { animation-duration: .4s; animation-delay: calc(var(--i) * 60ms + 960ms); }
+.tier .k-m { color: var(--on-mast); } .tier .k-l, .tier .k-h { color: var(--on-learn); }
+.tier b { font: 700 calc(var(--u) * .44)/1 var(--f-word); } .tier span { font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
+.tier.now { background: color-mix(in srgb, var(--learn) 22%, var(--blank)); color: var(--ink); } .tier.now b { font-size: calc(var(--u) * .6); } .tier.now span { font-size: 20px; font-weight: 700; }
+.tier em { font: 800 14px/1 var(--f-ui); background: var(--ink); color: var(--bg); border-radius: 4px; padding: 4px 7px 5px; } .tier em.aim { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+@keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+@keyframes pour { from { clip-path: polygon(var(--a) 0, var(--a) 0, var(--b) 100%, var(--b) 100%); } }
+.strow { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 9px; line-height: 1.2; }
+.strow small { display: block; color: var(--sub); font-size: 14px; }
+.stbar { display: flex; align-items: center; gap: 9px; font-variant-numeric: lining-nums tabular-nums; font-weight: 700; }
+.stbar i { height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; background: var(--learn); }
+.stbar i.m { background: var(--mast); }
+.facts > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 6px 0; line-height: 1.35; }
+.facts span { color: var(--sub); }
+.facts b { font-weight: 700; font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+.facts .wide { display: block; border: 0; }
+.facts .wide b { display: block; text-align: left; }
+
+#tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 15px; line-height: 1.4; padding: 8px 12px;
+  border-radius: 6px; max-width: 280px; font-variant-numeric: lining-nums tabular-nums; }
+#tip b { font-weight: 800; } #tip .w { font: 700 18px/1.3 var(--f-word); }
+#toast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 41; background: var(--ink); color: var(--bg); padding: 10px 20px;
+  border-radius: 6px; font-weight: 700; max-width: 90vw; }
+
+/* ---------- drill ---------- */
+.dhead { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; }
+.dhead h1 { font: 700 22px/1.2 var(--f-word); margin: 0; }
+.dhead .tally { color: var(--sub); margin-right: auto; font-variant-numeric: lining-nums tabular-nums; }
+.dhead .tally b { color: var(--ink); }
+.dhead select { max-width: 13em; } .dhead button { padding: 6px 13px; }
+#card { max-width: 900px; margin: 0 auto; }
+/* one tick per card, in sets: grey = don't know, blue = know, dark = master */
+.ticks { display: flex; gap: 7px; margin: 18px 0 7px; } #card .ticks, #card .cline { margin-left: 16px; }
+.ticks span { flex: 1 1 0; display: flex; gap: 1px; }
+.ticks i { flex: 1 1 0; height: 13px; background: var(--blank); }
+.ticks i:first-child { border-radius: 3px 0 0 3px; } .ticks i:last-child { border-radius: 0 3px 3px 0; }
+.ticks .m0 { background: var(--seen); } .ticks .m1 { background: var(--learn); } .ticks .m2 { background: var(--mast); }
+.ticks .at { background: var(--hot); }
+.cline { display: flex; justify-content: space-between; gap: 16px; color: var(--sub); font-variant-numeric: lining-nums tabular-nums; min-height: 1.5em; margin-bottom: 14px; }
+.cline .msg { color: var(--ink); font-weight: 700; }
+.stagebox { perspective: 1700px; }
+.stagebox .wcard { min-height: min(456px, calc(100vh - 356px)); padding: 24px 38px 28px 76px; display: flex; flex-direction: column; transform-origin: 0 50%; }
+.wcard.ghost { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation: turn var(--turn-t, .34s) cubic-bezier(.45, .05, .75, .6) both; backface-visibility: hidden; box-shadow: 0 2px 5px var(--shade); }
+.wcard.ghost::after { position: absolute; right: 34px; top: 20px; font: 700 26px/1 var(--f-word); padding: 9px 14px 7px; border: 3px solid; border-radius: 6px; transform: rotate(-5deg); }
+.wcard.ghost.g0::after { content: "not yet"; color: var(--sub); }
+.wcard.ghost.g1::after { content: "know"; color: var(--learn); }
+.wcard.ghost.g2::after { content: "master"; color: var(--mast); }
+.wcard.back { animation: unturn calc(var(--turn-t, .34s) * .82) cubic-bezier(.2, .6, .3, 1) both; }
+@keyframes turn { to { transform: rotateY(-102deg); } }
+@keyframes unturn { from { transform: rotateY(-96deg); } }
+.cmeta { display: flex; align-items: center; gap: 12px; color: var(--sub); min-height: 28px; }
+.lv { font: 700 15px/1 var(--f-word); color: var(--page); background: var(--ink); border-radius: 3px; padding: 5px 7px 4px; }
+.cword { font: 700 clamp(42px, 6.2vw, 74px)/1.08 var(--f-word); letter-spacing: -.02em; cursor: pointer; margin: 8px 0 2px -2px; overflow-wrap: anywhere; width: fit-content; }
+.cword.l2 { font-size: clamp(34px, 4.6vw, 54px); } .cword.l3 { font-size: clamp(28px, 3.4vw, 40px); }
+.cword .spk { font-size: .34em; vertical-align: .3em; margin-left: .3em; }
+.spk { color: var(--sub); } .cword:hover .spk, .cex:hover .spk { color: var(--ink); }
+.cpron { font: 400 25px/1.4 var(--f-word); color: var(--sub); }
+.cpy { font: 400 19px/1.45 var(--f-word); color: var(--sub); margin-top: 12px; } .cpy + .cej { margin-top: 0; }
+.cnote { font: 400 16px/1.6 var(--f-jas); margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--sheet); text-wrap: pretty; }
+.cex { font: 400 22px/1.42 var(--f-word); margin: 14px 0 0; cursor: pointer; }
+.cex .spk { font-size: .8em; } .nw { white-space: nowrap; }
+.cex b { font-weight: 700; }
+.cja { font: 600 clamp(28px, 4vw, 42px)/1.4 var(--f-ja); margin: 12px 0 0; }
+.gap { font-family: var(--f-mono); font-size: .84em; letter-spacing: .08em; color: var(--red); }
+.ini { font: 400 17px/1.4 var(--f-word); color: var(--red); margin-top: 6px; }
+/* the red sheet: it lies on the answer until you slide it off */
+.ans { position: relative; overflow: hidden; margin: 20px -10px 0; padding: 14px 10px 6px; border-top: 1px solid var(--line); flex: 1 0 auto; min-height: 178px; }
+.ans > .in { visibility: hidden; }
+.open .ans > .in { visibility: visible; }
+.sheet { position: absolute; inset: 8px 0 0; border-radius: 5px; background: linear-gradient(104deg, rgba(255, 255, 255, .16) 0 17%, rgba(255, 255, 255, 0) 17.3% 23%, rgba(255, 255, 255, .1) 23.3% 29%, transparent 29.3%), var(--sheet);
+  color: #fff; display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 700; font-size: 19px; cursor: pointer; text-align: center; padding: 0 16px;
+  transition: transform var(--sheet-t, .3s) cubic-bezier(.5, 0, .25, 1), visibility 0s var(--sheet-t, .3s); }
+.sheet kbd { opacity: .9; }
+.ans .cword { font-size: clamp(36px, 4.6vw, 56px); margin-top: 0; } .ans .cword.l2 { font-size: clamp(30px, 3.6vw, 44px); } .ans .cword.l3 { font-size: clamp(26px, 3vw, 36px); } .ans .cex { margin-top: 8px; }
+.open .sheet { transform: translateX(103%) rotate(1.2deg); visibility: hidden; }
+.cmean { font: 600 34px/1.35 var(--f-ja); color: var(--red); }
+.cej, .ej { font: 400 16px/1.6 var(--f-jas); color: var(--sub); } .item .cpy, .item .cnote { display: none; } .item.open .cpy, .item.open .cnote { display: block; } .item .cpy { font-size: 17px; margin-top: 2px; }
+.cmean + .cej { margin-top: 2px; }
+.rels { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: 14px; }
+.rels > div { display: flex; gap: 12px; align-items: baseline; }
+.rels h4 { margin: 0; font: 500 16px/1.5 var(--f-ui); color: var(--sub); flex: none; }
+.rels ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.rel { border: 0; background: none; padding: 0; text-align: left; font: 400 16px/1.5 var(--f-jas); color: var(--red); border-radius: 3px; }
+.rel b { font: 700 22px/1.3 var(--f-word); color: var(--ink); margin-right: 6px; } .rel i:not(.st) { font: 400 17px/1.3 var(--f-word); color: var(--sub); margin-right: 7px; }
+.rel:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.rel .st { width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
+.rel .st.k-n { background: none; box-shadow: inset 0 0 0 1.5px var(--seen); }
+.keys { display: flex; gap: 10px; margin: 36px 0 0 16px; }
+.keys button { flex: 1 1 0; min-height: 58px; font-weight: 800; font-size: 20px; padding: 6px 10px; }
+.keys button[title=Back] { flex: 0 0 92px; }
+#card .keys { position: sticky; bottom: 62px; z-index: 4; background: var(--bg); padding: 8px 0; margin-top: 28px; box-shadow: 0 0 0 1px var(--bg); }
+.keys .k-know { background: var(--learn); border-color: var(--learn); color: var(--on-learn); }
+.keys .k-mast { background: var(--mast); border-color: var(--mast); color: var(--on-mast); }
+.keys .k-know:hover:not(:disabled), .keys .k-mast:hover:not(:disabled) { filter: brightness(1.12); }
+.keys .on { outline: 3px solid var(--ink); outline-offset: 2px; }
+.say1 { margin: auto 0; }
+.say1 .bigt { font: 700 clamp(34px, 5vw, 54px)/1.1 var(--f-word); margin: 0 0 14px; }
+.say1 p { color: var(--sub); margin: 0; max-width: 34em; }
+.say1 .legendk { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; align-items: center; width: fit-content; }
+.say1 .legendk kbd { opacity: 1; justify-self: start; }
+.say1 dl { display: flex; gap: 40px; margin: 0; } .say1 dt { color: var(--sub); } .say1 dd { margin: 0; font: 700 44px/1.1 var(--f-word); }
+footer#foot { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); z-index: 5; }
+footer .bar { display: flex; align-items: center; gap: 12px; padding-block: 9px; border-top: 1px solid var(--line); }
+#out { flex: 1; color: var(--sub); font-size: 15px; line-height: 1.35; }
+
+.item { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 4px 14px; border-bottom: 1px solid var(--line); padding: 16px 12px; cursor: pointer; }
+.item:first-child { border-top: 1px solid var(--rule); }
+.item.on { background: color-mix(in srgb, var(--learn) 11%, transparent); } .item.mon { background: color-mix(in srgb, var(--mast) 17%, transparent); }
+.item input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--learn); cursor: pointer; }
+.checks { display: flex; flex-direction: column; gap: 5px; align-items: center; cursor: default; }
+.checks input.mast { accent-color: var(--mast); } .checks .mlabel { font-size: 13px; color: var(--sub); line-height: 1; }
+#list { max-width: 900px; margin: 18px auto 0; }
+.item .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.item .num { color: var(--sub); }
+.item .word { font: 700 25px/1.25 var(--f-word); }
+.say { border: 0; background: none; padding: 0 3px; font-size: 16px; }
+.mean { margin-left: auto; min-width: 9em; text-align: right; font: 600 20px/1.4 var(--f-ja); color: var(--red); padding: 1px 10px; border-radius: 4px; }
+.mean.hidden { background: var(--sheet); user-select: none; text-align: center; }
+.mean.hidden::after { content: "tap to show"; color: #fff; font: 500 15px/1.5 var(--f-ui); } .mean.hidden span { display: none; }
+.item .pron { font: 400 16px/1.4 var(--f-word); color: var(--sub); } .item .ex { font: 400 19px/1.45 var(--f-word); margin-top: 2px; }
+.item .ja { font: 600 21px/1.4 var(--f-ja); }
+.item .ej, .item .rels, .item.recall .ans2, .item.open .q { display: none; }
+.item.open .ej, .item.recall.open .ans2 { display: block; } .item.open .rels { display: flex; }
+.recall .mean { font: 700 21px/1.3 var(--f-word); }
+.jaen { color: var(--red); border: 1px solid currentColor; border-radius: 3px; font-weight: 700; font-size: 15px; line-height: 1; padding: 4px 7px 3px; white-space: nowrap; }
+
+/* ---------- report ---------- */
+.cele { font: 700 21px/1.4 var(--f-word); border-left: 0; background: var(--sheet); color: #fff; border-radius: 6px; padding: 12px 20px; margin-bottom: 26px; }
+/* the report: the words fly into the pyramid, and today's share of the goal fills up */
+.pyr.still .tier, .pyr.still .ink { animation: none; }
+.pbox { position: relative; } #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+.later { transition: opacity .5s, transform .5s; } .wait .later { opacity: 0; transform: translateY(8px); } .ticks i.dim { opacity: .22; } .ticks i { transition: opacity .2s; }
+.seal { position: absolute; left: 50%; top: 21%; translate: -50% -50%; rotate: -8deg; font: 700 46px/1 var(--f-word); color: var(--red); background: var(--page); border: 4px double currentColor; border-width: 6px; border-radius: 10px; padding: 14px 24px 16px; white-space: nowrap;
+  box-shadow: 0 14px 26px -12px var(--shade); transition: opacity .12s, transform .38s cubic-bezier(.3, 1.6, .5, 1); }
+.wait .seal.later { transform: scale(2.1); } .seal.small { position: static; translate: none; rotate: -5deg; font-size: 21px; border-width: 4px; padding: 7px 13px 8px; margin-left: auto; align-self: center; }
+.tnum { display: flex; align-items: baseline; gap: 12px; } .tnum b { font: 700 78px/1 var(--f-word); letter-spacing: -.02em; color: var(--red); } .tnum span { font: 700 24px/1.2 var(--f-word); }
+.share { position: relative; margin: 14px 0 0; padding-bottom: 30px; } .share .bar { position: relative; height: 22px; border-radius: 4px; background: var(--blank); overflow: hidden; } .share .bar i { position: absolute; inset: 0 auto 0 0; }
+.share .mark { position: absolute; top: -5px; height: 32px; border-left: 2.5px solid var(--ink); } .share .mark span { position: absolute; right: 0; top: 33px; font-size: 16px; line-height: 1.2; white-space: nowrap; color: var(--sub); }
+.tsay { font-size: 21px; line-height: 1.35; margin: 8px 0 4px; } .tsay + .sub { margin: 0; line-height: 1.4; }
+.today .ticks { margin-top: 20px; } .today .seenline { margin-top: 10px; }
+.rlead .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rlead .figs > div { display: flex; align-items: baseline; gap: 10px; } .rlead .figs .val { font-size: 34px; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.idx { columns: 3 270px; column-gap: 40px; column-rule: 1px solid var(--line); margin-top: 8px; }
+.idx button { display: flex; width: 100%; gap: 10px; align-items: baseline; border: 0; border-radius: 0; background: none; padding: 3px 0; text-align: left; break-inside: avoid; line-height: 1.35; }
+.idx b { font: 700 19px/1.3 var(--f-word); flex: none; max-width: 62%; } .idx em { font: 400 16px/1.3 var(--f-word); color: var(--sub); flex: none; }
+.idx span { font: 400 15px/1.4 var(--f-jas); color: var(--sub); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.idx small { flex: none; font-size: 14px; color: var(--sub); font-variant-numeric: lining-nums tabular-nums; }
+.idx button:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+
+/* ---------- words ---------- */
+.wtools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.wtools input[type=search] { flex: 1 1 280px; font: 400 23px/1.3 var(--f-word); padding: 9px 14px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 18px 0 10px; }
+.tabs button { border: 0; border-radius: 0; background: none; padding: 3px 0; color: var(--sub); border-bottom: 3px solid transparent; }
+.tabs button.on { color: var(--ink); font-weight: 800; border-color: var(--hot); }
+.tabs small { font-size: 15px; margin-left: 6px; font-variant-numeric: lining-nums tabular-nums; font-weight: 400; }
+.wpage { display: grid; grid-template-columns: minmax(0, 1fr) 46px; }
+.guide { position: sticky; top: 57px; z-index: 3; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: var(--bg); padding: 7px 14px 6px;
+  border-bottom: 1px solid var(--rule); font: 700 20px/1.3 var(--f-word); }
+.guide span { font: 500 16px/1.3 var(--f-ui); color: var(--sub); font-variant-numeric: lining-nums tabular-nums; } .guide b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guide b:last-child { text-align: right; } .guide b { flex: 1 1 0; }
+#wl { position: relative; background: var(--page); }
+/* thumb index, cut into the edge of the page */
+#wlvl { position: sticky; top: 57px; align-self: start; display: grid; gap: 4px; padding-top: 44px; }
+#wlvl button { border: 0; border-radius: 0 9px 9px 0; background: var(--ink); color: var(--bg); font: 700 18px/1 var(--f-word); padding: 14px 0 13px; opacity: .82; }
+#wlvl button:hover { opacity: 1; } #wlvl button.on { background: var(--sheet); color: #fff; opacity: 1; }
+.wrow { position: absolute; left: 0; right: 0; height: 52px; display: grid; grid-template-columns: 34px minmax(120px, 1.1fr) minmax(0, 1.5fr) 160px; gap: 14px;
+  align-items: center; padding: 0 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.wrow:hover { background: var(--wash); }
+.wrow > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wlv { font: 700 15px/1 var(--f-word); color: var(--sub); }
+.ww { font: 700 21px/1.3 var(--f-word); } .ww i { font: 400 17px/1.3 var(--f-word); color: var(--sub); margin-left: 9px; }
+.wm { font: 400 16px/1.5 var(--f-jas); } .wm.hid { color: transparent; background: var(--sheet); border-radius: 3px; }
+.wst { font-size: 16px; color: var(--sub); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.dots i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--learn); margin-right: 3px; } .dots .o { background: var(--blank); }
+.wst .due { color: var(--ink); font-weight: 800; } .wst small { font-size: 15px; margin-left: 5px; }
+dialog { border: 0; border-radius: 9px; background: var(--page); color: var(--ink); padding: 26px 32px 24px; width: min(620px, 94vw); box-shadow: 0 40px 80px -20px rgba(0, 0, 0, .5); }
+dialog::backdrop { background: light-dark(rgba(23, 24, 28, .42), rgba(0, 0, 0, .62)); }
+dialog .cword { font-size: 48px; } dialog .cword.l2 { font-size: 38px; } dialog .cword.l3 { font-size: 30px; }
+dialog .cmean { margin-top: 14px; font-size: 27px; } dialog .cex { font-size: 20px; margin-top: 8px; }
+dialog .facts { margin-top: 18px; border-top: 1px solid var(--rule); }
+
+/* ---------- grammar ---------- */
+.glead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+.glead .phead { margin: 0; }
+.gch { margin-top: 38px; } .gch h2 { border-bottom: 1px solid var(--rule); padding-bottom: 7px; }
+.gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 2px 22px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 11px 6px; }
+.gp:hover:not(:disabled) { background: var(--wash); border-color: var(--line); } .gp:active:not(:disabled) { transform: none; }
+.gp b { font: 700 20px/1.35 var(--f-word); } .gp span { font: 400 20px/1.35 var(--f-word); color: var(--red); }
+.gsq { display: flex; gap: 3px; min-width: 84px; justify-content: flex-end; } .gsq i { width: 14px; height: 14px; border-radius: 2px; }
+.cen { font: 700 clamp(27px, 3.5vw, 40px)/1.22 var(--f-word); margin: 12px 0 0; text-wrap: balance; }
+.cpat { margin-top: 12px; font: 400 20px/1.5 var(--f-word); } .cpat small { font: 500 15px/1.5 var(--f-ui); color: var(--sub); margin-right: 8px; } .cpat i { font-style: normal; color: var(--sub); margin-left: 9px; font-size: 18px; }
+.stagebox .gcard .cword, .stagebox .gcard .ans .cword { font-size: clamp(27px, 3.4vw, 38px); line-height: 1.3; letter-spacing: 0; } .gcard .cword .spk { font-size: .6em; vertical-align: .02em; } .gcard .cpron { font-size: 20px; margin-top: 4px; } .gcard .cej { margin-top: 6px; }
+#dlg .gs { border-top: 1px solid var(--line); padding: 10px 0 11px; cursor: pointer; } #dlg .cnote + .gs { margin-top: 18px; }
+.gs p { margin: 0; } .gs .zh { font: 700 21px/1.4 var(--f-word); } .gs .py { font: 400 17px/1.4 var(--f-word); color: var(--sub); } .gs .en { font-weight: 500; } .gs .en .st { margin-right: 8px; } .gs .ja { font: 400 15px/1.5 var(--f-jas); color: var(--sub); } .gs:hover .spk { color: var(--ink); }
+/* Chinese text takes the Chinese typeface everywhere, whatever the rule above says */
+:root [lang=zh-CN] { font-family: var(--f-zh); letter-spacing: 0; }
+
+/* ---------- settings ---------- */
+.set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; }
+.set label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.set label small { display: block; color: var(--sub); font-size: 15px; } .set input[type=number] { width: 6.5em; } .set input[type=password] { width: 15em; max-width: 60%; } .set select { max-width: 15em; }
+@media (min-width: 721px) { .set { align-items: start; grid-template-rows: auto 1fr; } .set .motion { grid-column: 2; grid-row: 1 / 3; } }
+.spd .rng { flex: 0 0 min(260px, 52%); } .spd input { width: 100%; margin: 0; accent-color: var(--learn); display: block; height: 24px; cursor: pointer; }
+.set .spd .rng small { display: flex; justify-content: space-between; } .spd output { color: var(--ink); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.try { padding: 22px 0 18px; border-bottom: 1px solid var(--line); } .try .ringcard { margin-right: 18px; } #tryslot { perspective: 1300px; position: relative; } #tryslot .wcard { padding-block: 16px 18px; transform-origin: 0 50%; }
+#tryslot .cword { font-size: 36px; margin-top: 0; cursor: default; } #tryslot .ans { min-height: 74px; margin-top: 8px; } #tryslot .sheet { cursor: default; } .try .acts { margin: 26px 0 0 16px; }
+.set h2 { border-bottom: 1px solid var(--rule); padding-bottom: 8px; } .set h2 + .sub { margin-top: 12px; } .set .acts { margin-top: 14px; }
+
+@media (min-width: 1001px) {   /* the start card is a wide strip under the pyramid and the chart */
+  .strip #startcard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px 20px; align-items: center; padding-block: 18px 17px; }
+  .strip h3 { margin: 0; white-space: nowrap; } .strip #startcard .sizes { margin: 0; max-width: 520px; } .strip #startcard .sub { grid-column: 1 / 3; margin: 0; }
+  .strip #startcard .big { grid-column: 3; grid-row: 1 / 4; width: auto; min-width: 270px; }
+  .strip .going h3, .strip .going .bigt, .strip .going .sub { grid-column: 1 / 3 !important; } .strip #startcard.going { row-gap: 1px; } .strip #startcard.going .bigt { font-size: 27px; margin: 0; }
+  .strip #startcard.going .big { grid-row: 1 / 3; } .strip #startcard.going .plain { grid-column: 3; grid-row: 3; margin: 0; padding: 4px; }
+}
+@media (max-height: 780px) and (min-width: 1001px) { .pace { padding-block: 8px 9px; margin-bottom: 9px; } .pace h2 { font-size: 38px; } .pace .how b { font-size: 23px; } .pace .gauge { margin-top: 7px; } .pyr { --u: 42px; } .phead { margin-bottom: 14px; } .phead .count { font-size: 88px; } .lead { row-gap: 22px; } }
+@media (max-height: 890px) and (min-width: 721px) {   /* a laptop with a short window: the buttons stay above the footer */
+  .drilling main.wrap { padding-top: 14px; } .ticks { margin: 12px 0 5px; } .cline { margin-bottom: 8px; }
+  .stagebox .wcard { padding-top: 16px; padding-bottom: 18px; } .stagebox .cword { margin-top: 2px; } .stagebox .wcard > .cword:not(.l2):not(.l3) { font-size: 58px; } .stagebox .cja { font-size: 34px; margin-top: 6px; }
+  .cex { margin-top: 8px; font-size: 20px; } .cpron { font-size: 21px; } .cpy { margin-top: 8px; font-size: 18px; } .ans { margin-top: 12px; min-height: 160px; padding-top: 10px; } .rels { margin-top: 8px; } .cmean { font-size: 30px; }
+  #card .keys { margin-top: 22px; bottom: 53px; } .keys button { min-height: 50px; } footer .bar { padding-block: 5px; }
+}
+@media (max-width: 1000px) {
+  .lead { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .lead > .grow { order: 2; } .lead > .strip { order: 1; }
+  .pyr { max-width: 620px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 34px; } .cols > section { padding: 0; border: 0; }
+}
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; } header.top .bar { flex-wrap: wrap; gap: 0 18px; padding-top: 10px; } header.top .bar::after { left: 16px; right: 16px; }
+  #hv { font-size: 15px; } nav { order: 3; width: 100%; }
+  .phead { display: block; margin-bottom: 18px; } .phead .count { font-size: 88px; margin-bottom: 6px; } .pyr { --u: 42px; } .tier, .tier .ink { gap: 8px; } .tier span { font-size: 15px; } .tier.now span { font-size: 18px; } .tier em { font-size: 13px; padding: 3px 5px 4px; }
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; } .figs > div { padding: 0 0 0 16px; } .figs > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .rlead .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rlead .figs > div:nth-child(n) { padding-left: 12px; border-left: 1px solid var(--line); } .rlead .figs > div:first-child { padding-left: 0; border-left: 0; }
+  .pace { grid-template-columns: minmax(0, 1fr); padding: 12px 15px; } .pace h2 { font-size: 40px; } .pace .how { text-align: left; } .pace .how b { font-size: 24px; } .pace .ends { font-size: 16px; }
+  .tnum b { font-size: 60px; } .tnum span { font-size: 20px; } .seal { font-size: 34px; padding: 10px 18px 12px; } .seal.small { font-size: 16px; padding: 5px 8px 6px; } .rlead .figs > div { gap: 6px; }
+  .switch { width: 100%; } .switch button { flex: 1; padding: 7px 2px; font-size: 15px; white-space: nowrap; }
+  .mrow { grid-template-columns: minmax(0, 1fr); gap: 5px; margin-bottom: 18px; } .mlv { display: flex; align-items: baseline; gap: 12px; }
+  .stagebox .wcard { padding: 18px 18px 20px 54px; min-height: 400px; } .wcard { padding: 20px 18px 20px 54px; } .wcard::before { left: 15px; } .ring { left: -23px; }
+  .cex { font-size: 19px; } .cmean { font-size: 28px; } .rels { gap: 8px 24px; }
+  .keys, #card .ticks, #card .cline { margin-left: 0; } .keys { gap: 6px; } .keys button { font-size: 17px; padding: 6px 2px; } .keys button[title=Back] { flex-basis: 48px; }
+  .dhead { flex-wrap: nowrap; } .dhead .tally { display: none; } .dhead h1 { margin-right: auto; font-size: 19px; } .dhead select { display: none; } .dhead button { flex: none; }
+  .ringcard { margin-right: 14px; } #startcard .sizes { flex-wrap: wrap; } #startcard .chip { flex: 1 0 21%; } #startcard .sizes input { flex: 1 0 21%; }
+  .stagebox .wcard { --stack: 0 0 0 transparent; }
+  .drilling main.wrap { padding-top: 14px; } .ticks { margin-top: 12px; }
+  .ticks { gap: 4px; } .ticks span { gap: 0; } #out { display: none; } footer .bar { justify-content: flex-end; }
+  .glead { grid-template-columns: minmax(0, 1fr); } .gp { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 2px; } .gp span { grid-row: 2; } .gsq { grid-row: 1 / 3; grid-column: 2; min-width: 0; }
+  .cpron { font-size: 22px; } .wpage { grid-template-columns: minmax(0, 1fr); } .guide { top: 84px; }
+  #wlvl { position: static; order: -1; display: flex; padding: 0 0 8px; } #wlvl button { flex: 1; border-radius: 5px; padding: 11px 0 10px; }
+  .wrow { grid-template-columns: 28px minmax(0, 1fr) 92px; grid-template-rows: 26px 22px; height: 60px; gap: 0 8px; align-content: center; }
+  .ww i { font-size: 15px; margin-left: 7px; } .wrow .wm { grid-column: 2 / 4; grid-row: 2; font-size: 14px; color: var(--sub); } .wrow .wm.hid { color: transparent; } .wrow .wlv { grid-row: 1 / 3; } .wst small { display: none; }
+  .set { grid-template-columns: minmax(0, 1fr); } dialog { padding: 20px; } .say1 dl { gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .wcard.ghost { display: none; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#home">Vocab Drill <span lang="zh-CN">中文</span></a>
+  <nav>
+    <a href="#home" data-tab="home">Home</a>
+    <a href="#words" data-tab="words">Words</a>
+    <a href="#grammar" data-tab="grammar">Grammar</a>
+    <a href="#settings" data-tab="settings">Settings</a>
+  </nav>
+  <span id="hv"></span>
+</div></header>
+<main class="wrap" id="view"></main>
+<footer id="foot" hidden><div class="wrap"><div class="bar">
+  <span id="out"></span>
+  <button id="top" title="Back to top">↑ Top</button>
+  <button id="finish">Finish &amp; save</button>
+</div></div></footer>
+<dialog id="dlg"></dialog>
+<div id="tip" hidden></div>
+<div id="toast" hidden></div>
+<script>
+"use strict";
+const DATA = /*__DATA__*/null;
+const HAS_DOM = typeof document !== "undefined";
+
+// ====================================================================================================
+// Rules — the same as the English Vocab Drill (github.com/nightshrine/vocab-drill). tools/same_rules.mjs plays both and compares them.
+// ====================================================================================================
+const APP = "vocab-zh";                          // written in every record, so that it is never mixed up with the English app's
+const CATS = ["noun", "verb", "other"];
+const LEVELS = ["1", "2", "3", "4", "5", "6", "7–9"];   // HSK 3.0 (the syllabus of November 2025); 7–9 is one level
+const IV = {1: 3, 2: 7, 3: 14, 4: 30};          // days until the next review, by stage
+const CHECK_IV = [90, 180];                      // days until the 1st and the 2nd check of a mastered word
+const DROP = 2;                                  // a forgotten word goes down this many stages (never below 1)
+const DUE_MAX = 0.8;                             // share of a drill for the words whose review day has come
+const REVIEW_SHARE = 0.35;                       // with fewer due words, words seen before fill reviews up to this share
+const WT = {1: 0.4, 2: 0.6, 3: 0.8, 4: 0.9};    // how much a learning word counts in the vocabulary size
+const RECALL_STAGE = 3;                          // from this stage the card is Japanese → Chinese
+const LADDER = ["1", "2", "3"];                  // new words come in this order until all are learned
+const LADDER_UP = 0.2;                           // share of new words taken from one level above
+// one tier for each level: the number of words the syllabus asks for, counted from HSK 1. mix = new words once the ladder is empty
+const TIERS = [[300], [500], [1000], [2000, {"4": 0.8, "5": 0.2}], [3600, {"4": 0.2, "5": 0.6, "6": 0.2}], [5400, {"5": 0.2, "6": 0.6, "7–9": 0.2}],
+  [11000, {"6": 0.2, "7–9": 0.8}]].map(([hi, mix], i, all) => ({name: "HSK " + LEVELS[i], lo: i ? all[i - 1][0] : 0, hi, mix: mix || all[3][1]}));
+
+// ---------- words ----------
+// k is the key of the record. It is the word itself, or word#… when the same characters are two words (长#zhang3): never change a key.
+// at = where the word stands in the example · ini = the first letters of its syllables · sy, an = [word, pinyin, meaning, key if this book has it]
+const WORDS = DATA.words.map((a, i) => ({
+  i, k: a[0], w: a[1], p: a[2], c: CATS[a[3]], lv: LEVELS[a[4]], m: a[5], e: a[6], ep: a[7], ej: a[8], at: a[9], ini: a[10], pos: a[11], note: a[12], sy: a[13], an: a[14],
+}));
+// the sentences of the Grammar page: g = the pattern a sentence belongs to. Key: g:pattern/number. They are not counted as words
+const PATS = [], GRAM = [];
+DATA.grammar.forEach((ch, c) => ch.pats.forEach(p => {
+  const pat = {id: p.id, ch: c, en: p.en, zh: p.zh, py: p.py, note: p.note, s: []};
+  p.s.forEach((s, i) => { const e = {k: `g:${p.id}/${i}`, g: pat, en: s[0], w: s[1], p: s[2], m: s[3]}; pat.s.push(e); GRAM.push(e); });
+  PATS.push(pat);
+}));
+const BY = Object.create(null);
+WORDS.concat(GRAM).forEach(e => { BY[e.k] = e; });
+const lvIdx = e => LEVELS.indexOf(e.lv);
+const HAVE = LEVELS.filter(l => WORDS.some(e => e.lv === l));   // the levels this book has words for
+const lvName = l => "HSK " + l;
+
+// ---------- dates ----------
+const pad = n => String(n).padStart(2, "0");
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+let FAKE_TODAY = null;
+function today() { return FAKE_TODAY || iso(new Date()); }
+function addDays(s, n) { const [y, m, d] = s.split("-").map(Number); return iso(new Date(y, m - 1, d + n)); }
+function dayDiff(a, b) {
+  const p = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  return Math.round((p(b) - p(a)) / 864e5);
+}
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const fmtDay = s => { const [, m, d] = s.split("-").map(Number); return MONTHS[m - 1] + " " + d; };
+const fmtDate = s => fmtDay(s) + ", " + s.slice(0, 4);
+const num = n => Math.round(n).toLocaleString("en-US");
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const halfUp = x => Math.floor(x + 0.5);
+function pyRound(x) {  // Python's round(): halves go to the even number
+  const f = Math.floor(x);
+  return Math.abs(x - f - 0.5) < 1e-9 ? (f % 2 === 0 ? f : f + 1) : Math.round(x);
+}
+
+// ====================================================================================================
+// State (kept in localStorage). One record per word: [stage, date learned, times shown, last shown, mark]
+//   stage 0 = not learned · 1–4 = learning · 5 = mastered
+//   mark  "skip" = already known · "f" = forgotten at the last review (the date is that day) · "c1" / "c2" = mastered, and passed 1 / 2 checks
+// ====================================================================================================
+const KEY = "vocab-zh:v1";
+const ZERO = Object.freeze([0, "", 0, "", ""]);
+let S = null;
+function blank() {
+  return {app: APP, ver: 1, w: {}, days: {}, log: [],
+    set: {n: 30, gn: 10, goal: 180, target: 0, targetDate: "", mode: "card", hide: false}, cur: null, last: null, gcur: null, glast: null, celebrated: ""};
+}
+// Whatever comes from the browser storage, a backup file or a Gist is checked here: a broken part is dropped, the rest is kept
+const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
+const isDay = s => typeof s === "string" && /^\d{4}-\d\d-\d\d$/.test(s) && addDays(s, 0) === s;
+const isCount = x => Number.isFinite(x) && x >= 0;
+function goodRecord(r) {
+  if (!Array.isArray(r) || !Number.isInteger(r[0]) || r[0] < 0 || r[0] > 5) return null;
+  const shown = isDay(r[3]) ? r[3] : "";
+  return [r[0], r[0] ? (isDay(r[1]) ? r[1] : shown || today()) : "", isCount(r[2]) ? Math.floor(r[2]) : 0, shown, ["skip", "f", "c1", "c2"].includes(r[4]) ? r[4] : ""];
+}
+function goodDrill(cur, grammar) {
+  if (!isObj(cur) || !Array.isArray(cur.items) || !Array.isArray(cur.marks)) return null;
+  const keep = cur.items.map((it, i) => (isObj(it) && BY[it.k] && !BY[it.k].g === !grammar ? i : -1)).filter(i => i >= 0);
+  if (!keep.length) return null;
+  const at = Number.isInteger(cur.i) ? cur.i : 0;
+  return {date: isDay(cur.date) ? cur.date : today(), items: keep.map(i => cur.items[i]), marks: keep.map(i => ([0, 1, 2].includes(cur.marks[i]) ? cur.marks[i] : null)),
+    i: Math.max(0, Math.min(keep.length, at - cur.items.slice(0, Math.max(0, at)).filter((_, i) => !keep.includes(i)).length))};
+}
+const goodRows = L => (isObj(L) && isDay(L.date) && Array.isArray(L.rows)
+  ? Object.assign({}, L, {rows: L.rows.filter(r => Array.isArray(r) && BY[r[0]] && [0, 1, 2].includes(r[1]))}) : null);
+function adopt(obj) {
+  const o = isObj(obj) ? obj : {}, s = Object.assign({}, o, blank()), set = isObj(o.set) ? o.set : {};   // keys of a newer version stay
+  for (const k in set) if (!(k in s.set) || typeof set[k] === typeof s.set[k]) s.set[k] = set[k];
+  s.set.n = Math.max(1, Math.min(500, Math.floor(s.set.n) || 30));
+  s.set.gn = Math.max(1, Math.min(500, Math.floor(s.set.gn) || 10));
+  s.set.goal = Math.max(10, Math.min(2000, Math.floor(s.set.goal) || 180));
+  if (!isDay(s.set.targetDate)) s.set.targetDate = "";
+  s.w = Object.create(null);
+  if (isObj(o.w)) for (const k in o.w) { const r = BY[k] && goodRecord(o.w[k]); if (r) s.w[k] = r; }
+  if (isObj(o.days)) for (const d in o.days) if (isDay(d) && isCount(o.days[d])) s.days[d] = o.days[d];
+  if (Array.isArray(o.log)) s.log = o.log.filter(x => Array.isArray(x) && isDay(x[0]) && isCount(x[1])).map(x => [x[0], x[1]]).sort((a, b) => cmp(a[0], b[0]));
+  s.got = {};
+  if (isObj(o.got)) for (const d in o.got) if (/^\w{1,12}$/.test(d) && isCount(o.got[d])) s.got[d] = o.got[d];
+  s.cur = goodDrill(o.cur, false);
+  s.gcur = goodDrill(o.gcur, true);
+  s.last = goodRows(o.last);
+  s.glast = goodRows(o.glast);
+  if (isDay(o.celebrated)) s.celebrated = o.celebrated;
+  return s;
+}
+function load() {
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  return adopt(raw);
+}
+let saveTimer = null, onSave = null;
+function save(now) {
+  if (onSave) onSave();
+  const write = () => { saveTimer = null; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { if (HAS_DOM) toast("Could not save your progress (browser storage is full or blocked)."); } };
+  if (!HAS_DOM || now) { clearTimeout(saveTimer); return write(); }
+  if (!saveTimer) saveTimer = setTimeout(write, 150);
+}
+const R = k => S.w[k] || ZERO;
+const M = k => S.w[k] || (S.w[k] = [0, "", 0, "", ""]);
+const isLearning = e => { const s = R(e.k)[0]; return s >= 1 && s <= 4; };
+const isKnown = r => r[0] === 5 && r[4] === "skip";
+function dueDay(r) {  // the day of the next review, or of the next check of a mastered word. "" = none
+  if (!r[1] || !r[0]) return "";
+  if (r[0] < 5) return addDays(r[1], IV[r[0]]);
+  return ["skip", "c2"].includes(r[4]) ? "" : addDays(r[1], CHECK_IV[r[4] === "c1" ? 1 : 0]);
+}
+const isDue = (r, T) => { const d = dueDay(r); return !!d && d <= T; };
+
+// ---------- reviews that are waiting, and the day they are done ----------
+// A forecast, not a rule: it plays the coming days with the rules above, the reader's own pace and these rough shares of right answers
+const RECALL_P = {1: .85, 2: .82, 3: .8, 4: .6, 5: .85}, NEW_P = .2;   // by stage · a word not learned yet (one reader's answers in the English app, Dec 2026)
+function cardsPerDay(T) {   // cards a day over the last 14 days before today, days without a drill included
+  const first = Object.keys(S.days).filter(d => S.days[d]).sort()[0];
+  if (!first) return 0;
+  const n = Math.min(14, dayDiff(first, T));
+  if (n < 1) return S.days[T] || 0;
+  let sum = 0;
+  for (let i = 1; i <= n; i++) sum += S.days[addDays(T, -i)] || 0;
+  return sum / n;
+}
+function backlog(T, tryPace) {   // {due: words waiting now, pace: cards a day, days: until none is left (null = they do not run out)}
+  const H = 120, soon = {};   // soon[day] = {"s" + stage: words}, in the order they come
+  let q = [], due = 0;
+  const put = (at, s, n) => { if (at <= H) { const o = soon[at] = soon[at] || {}; o["s" + s] = (o["s" + s] || 0) + n; } };
+  for (const e of WORDS) {
+    const r = R(e.k), d = dueDay(r);
+    if (!d) continue;
+    const at = dayDiff(T, d);
+    if (at <= 0) due++;
+    put(at, r[0], 1);
+  }
+  const pace = tryPace || cardsPerDay(T), out = {due, pace, days: null};
+  if (!due || !pace) return out;
+  const open = o => Object.entries(o || {}).map(([s, n]) => ({s: +s.slice(1), n}));
+  Object.keys(soon).map(Number).filter(at => at <= 0).sort((a, b) => a - b).forEach(at => { q.push(...open(soon[at])); });
+  for (let day = 0; day <= H; day++) {
+    if (day) q.push(...open(soon[day]));
+    const cards = day ? pace : Math.max(0, pace - (S.days[T] || 0));
+    let room = cards * DUE_MAX, done = 0;
+    for (const x of q) {   // the most overdue first, as in pick()
+      const n = Math.min(x.n, room);
+      if (n <= 0) continue;
+      x.n -= n; room -= n; done += n;
+      const p = RECALL_P[x.s], up = x.s + 1, down = Math.max(1, x.s - DROP);
+      if (up < 5) put(day + IV[up], up, n * p);
+      put(day + IV[down], down, n * (1 - p));
+    }
+    put(day + IV[1], 1, (cards - done) * NEW_P);
+    q = q.filter(x => x.n > 1e-6);
+    if (q.reduce((a, x) => a + x.n, 0) < 1) { out.days = day; return out; }
+  }
+  return out;
+}
+function backlogHtml(T) {
+  const b = backlog(T), n = `<b>${num(b.due)}</b> review${b.due !== 1 ? "s" : ""} waiting`;
+  if (!b.due) return "No reviews are waiting.";
+  if (!b.pace) return n + ".";
+  const at = `At your pace, ${num(Math.round(b.pace))} card${Math.round(b.pace) === 1 ? "" : "s"} a day,`;
+  if (b.days === 0) return `${n}. You can finish them today.`;
+  if (b.days !== null) return `${n}. ${at} you catch up in about <b>${b.days} day${b.days !== 1 ? "s" : ""}</b> (${fmtDay(addDays(T, b.days))}).`;
+  let need = Math.ceil(b.pace / 10) * 10;
+  for (let i = 0; i < 100; i++) { need += 10; const d = backlog(T, need).days; if (d !== null && d <= 30) break; }
+  return `${n}. ${at} they do not run out. About <b>${num(need)}</b> a day would clear them in a month.`;
+}
+
+// ---------- vocabulary size and level ----------
+function computeV() {
+  // mastered words (and words already known) count 1; learning words count by stage. The sentences of the Grammar page are not counted
+  let known = 0, v = 0;
+  for (const k in S.w) {
+    const s = S.w[k][0], e = BY[k];
+    if (!s || !e || e.g) continue;
+    if (s === 5) known++; else v += WT[s];
+  }
+  return pyRound(known + v);
+}
+function levelInfo(v) {   // the level you are working on: the first one with more words than you know
+  const i = TIERS.findIndex(t => v < t.hi);
+  return Object.assign({i: i < 0 ? TIERS.length - 1 : i}, TIERS[i < 0 ? TIERS.length - 1 : i]);
+}
+function pace(v, T) {  // growth of V per day over the last 7 days
+  const days = {};
+  S.log.forEach(([d, x]) => { days[d] = x; });
+  days[T] = v;
+  const all = Object.keys(days).sort();
+  const old = all.filter(d => dayDiff(d, T) >= 7);
+  const d0 = old.length ? old[old.length - 1] : all[0];
+  const span = dayDiff(d0, T);
+  return span ? (v - days[d0]) / span : 0;
+}
+function eta(v, hi, T) {
+  const p = pace(v, T);
+  return p > 0 ? {p, when: addDays(T, Math.ceil((hi - v) / p))} : null;
+}
+function logV() {
+  const T = today(), v = computeV(), n = S.log.length;
+  if (n && S.log[n - 1][0] === T) S.log[n - 1][1] = v; else S.log.push([T, v]);
+  return v;
+}
+
+// ====================================================================================================
+// Picking the words of a drill
+// ====================================================================================================
+function quotas(n, mix) {
+  const raw = {}, q = {};
+  let sum = 0;
+  for (const l in mix) { raw[l] = n * mix[l]; q[l] = Math.floor(raw[l]); sum += q[l]; }
+  Object.keys(raw).sort((a, b) => (raw[b] - q[b]) - (raw[a] - q[a])).slice(0, n - sum).forEach(l => { q[l]++; });
+  return q;
+}
+function levelDist(e, mix) {
+  return Math.min(...Object.keys(mix).map(l => Math.abs(LEVELS.indexOf(e.lv) - LEVELS.indexOf(l))));
+}
+function pick(n) {
+  const T = today();
+  const usable = e => R(e.k)[0] !== 5 && R(e.k)[3] !== T;   // not mastered, not shown today
+  const seen = e => R(e.k)[2] > 0;
+  const last = e => R(e.k)[3] || "";
+  const mix = levelInfo(computeV()).mix;
+
+  // 1. words whose review day has come, of all categories together (most overdue first)
+  const nDue = halfUp(n * DUE_MAX);
+  const due = WORDS.filter(e => R(e.k)[3] !== T && isDue(R(e.k), T))
+    .sort((a, b) => cmp(dueDay(R(a.k)), dueDay(R(b.k)))).slice(0, nDue);
+  const left = n - due.length, againShare = left ? Math.max(0, n * REVIEW_SHARE - due.length) / left : 0;
+
+  // the rest of the drill, by category
+  const nL = halfUp(left / 4), rest = left - nL;
+  const plan = {noun: rest - Math.floor(rest / 2), verb: Math.floor(rest / 2), other: nL};
+
+  // the ladder (HSK 1 → 2 → 3): words not learned yet. Never shown first, then the ones shown longest ago. In a level: the most frequent first
+  const ladder = WORDS.filter(e => LADDER.includes(e.lv) && !isLearning(e) && usable(e))
+    .sort((a, b) => LADDER.indexOf(a.lv) - LADDER.indexOf(b.lv) || cmp(last(a), last(b)) || a.i - b.i);
+
+  const batch = due.map(e => ({c: e.c, e, why: "due"})), short = {};
+  for (const c of CATS) {
+    const size = plan[c], chosen = [], taken = new Set();
+    const nRev = halfUp(size * againShare);
+    const take = (e, why) => {
+      if (taken.has(e.k)) return false;
+      chosen.push({c, e, why});
+      taken.add(e.k);
+      return true;
+    };
+    // 2. words shown before but not learned (shown most often first, then longest ago)
+    const again = WORDS.filter(e => seen(e) && !isLearning(e) && e.c === c && usable(e))
+      .sort((a, b) => R(b.k)[2] - R(a.k)[2] || cmp(last(a), last(b)));
+    for (const e of again) { if (chosen.length >= nRev) break; take(e, "again"); }
+    if (ladder.length) { batch.push(...chosen); continue; }   // new words come from the ladder below
+
+    // 3. new words by the mix for the current vocabulary size (the most frequent first)
+    const fresh = WORDS.filter(e => !seen(e) && !isLearning(e) && e.c === c && usable(e));
+    const q = quotas(Math.max(0, size - chosen.length), mix);
+    for (const lv in q) {
+      let got = 0;
+      for (const e of fresh) { if (got >= q[lv]) break; if (e.lv === lv && take(e, "new")) got++; }
+    }
+    fresh.sort((a, b) => levelDist(a, mix) - levelDist(b, mix));
+    for (const e of fresh) { if (chosen.length >= size) break; take(e, "new"); }
+    // 4. not enough new words: fill with reviews
+    if (chosen.length < size) {
+      short[c] = size - chosen.length;
+      for (const e of again) { if (chosen.length >= size) break; take(e, "again"); }
+    }
+    batch.push(...chosen);
+  }
+
+  if (ladder.length) {
+    const used = new Set(batch.map(x => x.e.k));
+    let need = n - batch.length;
+    const addFrom = (pool, want) => {
+      let got = 0;
+      for (const e of pool) {
+        if (got >= want) break;
+        if (used.has(e.k)) continue;
+        batch.push({c: e.c, e, why: seen(e) ? "again" : "new"});
+        used.add(e.k);
+        got++;
+      }
+      return got;
+    };
+    // 20% from one level above the lowest level left, never shown before
+    const up = LEVELS[lvIdx(ladder[0]) + 1];
+    const upper = WORDS.filter(e => e.lv === up && !seen(e) && !isLearning(e) && usable(e));
+    need -= addFrom(upper, halfUp(need * LADDER_UP));
+    need -= addFrom(ladder, need);
+    if (need > 0) {
+      const more = WORDS.filter(e => !isLearning(e) && !used.has(e.k) && usable(e))
+        .sort((a, b) => (seen(a) - seen(b)) || (lvIdx(a) - lvIdx(b)) || cmp(last(a), last(b)));
+      more.slice(0, need).forEach(e => batch.push({c: e.c, e, why: seen(e) ? "again" : "new"}));
+      if (need > more.length) short.ladder = need - more.length;
+    }
+  }
+
+  // order: never three of the same category in a row (if impossible, allow it on the last try)
+  let seq = [];
+  for (let attempt = 0; attempt <= 2000; attempt++) {
+    const pools = {};
+    CATS.forEach(c => { pools[c] = shuffle(batch.filter(x => x.c === c)); });
+    seq = [];
+    let ok = true;
+    while (CATS.some(c => pools[c].length)) {
+      const rem = CATS.filter(c => pools[c].length);
+      let ks = rem.filter(k => !(seq.length >= 2 && seq[seq.length - 1].c === k && seq[seq.length - 2].c === k));
+      if (!ks.length && attempt === 2000) ks = rem;
+      if (!ks.length) { ok = false; break; }
+      let x = Math.random() * ks.reduce((a, k) => a + pools[k].length, 0), k = ks[ks.length - 1];
+      for (const kk of ks) { x -= pools[kk].length; if (x < 0) { k = kk; break; } }
+      seq.push(pools[k].shift());
+    }
+    if (ok) break;
+  }
+  seq.forEach(x => { x.r = R(x.e.k)[0] >= RECALL_STAGE; });   // Japanese → Chinese card (also the checks of mastered words)
+  return {seq, short};
+}
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function startDrill(n) {
+  const T = today(), {seq} = pick(n);
+  if (!seq.length) return false;
+  seq.forEach(x => { const r = M(x.e.k); r[2]++; r[3] = T; });   // shown today
+  S.days[T] = (S.days[T] || 0) + seq.length;
+  S.cur = {date: T, items: seq.map(x => ({k: x.e.k, c: x.c, r: x.r ? 1 : 0, y: x.why})), marks: seq.map(() => null), i: 0};
+  S.set.n = n;
+  save(true);
+  return true;
+}
+
+// ---------- the drill of the Grammar page: English sentence → Chinese, always. The same days between the reviews as the words ----------
+function pickGrammar(n) {
+  const T = today(), free = GRAM.filter(e => R(e.k)[3] !== T), seen = e => R(e.k)[2] > 0;
+  const due = free.filter(e => isDue(R(e.k), T)).sort((a, b) => cmp(dueDay(R(a.k)), dueDay(R(b.k))));
+  const again = free.filter(e => !R(e.k)[0] && seen(e)).sort((a, b) => cmp(R(a.k)[3], R(b.k)[3]));
+  const fresh = free.filter(e => !R(e.k)[0] && !seen(e));                       // in the order of the page, so that a pattern stays together
+  const d = due.slice(0, halfUp(n * DUE_MAX)), a = again.slice(0, Math.max(0, halfUp(n * REVIEW_SHARE) - d.length));
+  const f = fresh.slice(0, n - d.length - a.length);
+  const more = due.slice(d.length).concat(again.slice(a.length)).slice(0, n - d.length - a.length - f.length);   // no new ones left: reviews
+  const why = x => (R(x.k)[0] ? "due" : "again");
+  return shuffle(d.concat(a, more)).map(e => ({e, why: why(e)})).concat(f.map(e => ({e, why: "new"})));
+}
+function startGrammar(seq) {
+  if (!seq.length) return false;
+  const T = today();
+  seq.forEach(x => { const r = M(x.e.k); r[2]++; r[3] = T; });
+  S.gcur = {date: T, items: seq.map(x => ({k: x.e.k, r: 1, y: x.why})), marks: seq.map(() => null), i: 0};
+  save(true);
+  return true;
+}
+const practise = pat => pat.s.map(e => ({e, why: R(e.k)[0] ? (isDue(R(e.k), today()) ? "due" : "practice") : R(e.k)[2] ? "again" : "new"}));
+
+// ====================================================================================================
+// Recording the result. marks: null no answer · 0 don't know · 1 know · 2 master
+// ====================================================================================================
+function stats() {
+  const T = today();
+  const st = {T, stage: [0, 0, 0, 0, 0], learning: 0, mastered: 0, known: 0, seen: 0, due: 0, todayNew: 0, todayRev: 0,
+    todayMast: 0, active: 0, weekSeen: 0, weekLearned: 0, lv: {}, ladder: {}, total: WORDS.length};
+  LEVELS.forEach(l => { st.lv[l] = {m: 0, l: 0, s: 0, n: 0, t: 0}; });
+  LADDER.forEach(l => { st.ladder[l] = 0; });
+  const week = new Set(Array.from({length: 7}, (_, i) => addDays(T, -i)));
+  for (const e of WORDS) {
+    const r = R(e.k), s = r[0], L = st.lv[e.lv];
+    if (r[2] > 0) st.seen++;
+    L.t++;
+    if (s === 5) L.m++; else if (s) L.l++; else if (r[2] > 0) L.s++; else L.n++;
+    if (!s && st.ladder[e.lv] !== undefined) st.ladder[e.lv]++;
+    if (s >= 1 && s <= 4) {
+      st.learning++; st.stage[s]++;
+      if (isDue(r, T)) st.due++;
+      if (r[4] !== "f") {   // the date of a forgotten word is not a day it was learned
+        if (r[1] === T) { if (s === 1) st.todayNew++; else st.todayRev++; }
+        if (week.has(r[1])) st.weekLearned++;
+      }
+      if (s > RECALL_STAGE) st.active++;
+    } else if (s === 5) {
+      if (isKnown(r)) st.known++;
+      else {
+        st.mastered++; st.active++;
+        if (isDue(r, T)) st.due++;
+        if (r[1] === T) st.todayMast++;
+        if (week.has(r[1])) st.weekLearned++;
+      }
+    }
+  }
+  st.seenToday = S.days[T] || 0;
+  week.forEach(d => { st.weekSeen += S.days[d] || 0; });
+  let d = st.seenToday ? T : addDays(T, -1);
+  st.streak = 0;
+  while (S.days[d]) { st.streak++; d = addDays(d, -1); }
+  st.v = computeV();
+  return st;
+}
+function record(cur, T, rows) {   // rows: [key, mark, stage before, stage after], for the report
+  cur.items.forEach((it, i) => {
+    // in the list, a word without a tick is a word you don't know. A card without an answer changes nothing: it stays due
+    const mk = cur.marks[i] === null && cur === S.cur && S.set.mode === "list" ? 0 : cur.marks[i];
+    if (mk === null) return;
+    const r = M(it.k), was = r[0];
+    if (mk === 0) {
+      if (was) { r[0] = Math.max(1, was - DROP); r[1] = T; r[4] = "f"; }   // forgotten: down, and the days are counted again from today
+    } else if (was === 5) {                                                // a check of a mastered word
+      if (isDue(r, T)) { r[4] = r[4] === "c1" ? "c2" : "c1"; r[1] = T; }
+    } else if (mk === 2 || !was || isDue(r, T)) {                          // practised before its day: the stage and the day stay
+      if (r[4] === "f") r[4] = "";
+      if (mk === 2) { r[0] = 5; r[4] = ""; } else r[0]++;                  // stage +1; after stage 4 the word is mastered
+      r[1] = T;
+    }
+    rows.push([it.k, mk, was, r[0]]);
+  });
+  return rows;
+}
+function commit() {
+  const T = today(), rows = record(S.cur, T, []), n = S.log.length, last = n ? S.log[n - 1][1] : 0;
+  const v = logV(), goal = S.set.goal, seen = S.days[T] || 0;
+  const celebrate = seen >= goal && S.celebrated !== T;
+  if (celebrate) S.celebrated = T;
+  S.last = {date: T, celebrate, seen, goal, rows, v0: last, v};
+  S.cur = null;
+  save(true);
+  return S.last;
+}
+function commitGrammar() {
+  const T = today();
+  S.glast = {date: T, rows: record(S.gcur, T, [])};
+  S.gcur = null;
+  save(true);
+  return S.glast;
+}
+
+// ====================================================================================================
+// Sync between devices through a secret GitHub Gist. Optional: nothing is sent unless a token is saved.
+// The token stays in this browser (SYNC_KEY), never in the record, the backup file or the Gist.
+// A three-way merge: "base" is the record both sides had at the last sync on this device.
+// ====================================================================================================
+const SYNC_KEY = "vocab-zh:sync", BASE_KEY = "vocab-zh:sync-base", TRY_KEY = "vocab-zh:sync-try";
+const GIST_FILE = "vocab-zh-progress.json", GIST_DESC = "vocab-zh progress (synced by Vocab Drill, Chinese)";   // not the names of the English app
+const stable = x => JSON.stringify(x, (k, v) => (v && typeof v === "object" && !Array.isArray(v)
+  ? Object.keys(v).sort().reduce((o, i) => { o[i] = v[i]; return o; }, {}) : v));
+const same = (a, b) => stable(a) === stable(b);
+function mergeRecords(base, mine, theirs) {
+  const one = (b, m, r) => (!base ? (r === undefined ? m : r) : same(m, b) ? r : m);
+  const each = (name, fn) => {
+    const b = (base && base[name]) || {}, m = mine[name] || {}, r = theirs[name] || {}, o = {};
+    for (const k of new Set([...Object.keys(b), ...Object.keys(m), ...Object.keys(r)])) {
+      const v = fn(b[k], m[k], r[k], k);
+      if (v !== undefined) o[k] = v;
+    }
+    return o;
+  };
+  const newer = (a, b) => cmp(a[1] > a[3] ? a[1] : a[3], b[1] > b[3] ? b[1] : b[3]) || a[2] - b[2] || a[0] - b[0];
+  const out = {};
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    const v = one(base && base[k], mine[k], theirs[k]);
+    if (v !== undefined) out[k] = v;
+  }
+  out.w = each("w", (b, m, r, k) => {
+    if (!BY[k]) return r;                                   // a word this copy of the page does not have yet
+    if (base && same(m, b)) return r;
+    if (base && same(r, b)) return m;
+    if (!m || !r) return m || r;
+    return newer(m, r) >= 0 ? m : r;                        // both changed: the one studied later
+  });
+  out.days = each("days", (b, m, r) => (base ? Math.max(0, (m || 0) + (r || 0) - (b || 0)) : Math.max(m || 0, r || 0)) || undefined);
+  const asMap = s => (s ? Object.assign({}, s, {log: Object.fromEntries(s.log || [])}) : s);
+  const bl = (asMap(base) || {}).log || {}, ml = asMap(mine).log, rl = asMap(theirs).log;
+  out.log = [...new Set([...Object.keys(ml), ...Object.keys(rl), ...Object.keys(bl)])].sort()
+    .map(d => [d, one(bl[d], ml[d], rl[d])]).filter(x => x[1] !== undefined);
+  out.got = each("got", (b, m, r) => Math.max(m || 0, r || 0));
+  out.set = each("set", (b, m, r) => one(b, m, r));
+  if (!base) { out.cur = mine.cur || theirs.cur || null; out.gcur = mine.gcur || theirs.gcur || null; }
+  return out;
+}
+function makeSync(env) {   // env: fetch, store (like localStorage), get(), put(record), note(state, text)
+  const read = k => { try { return JSON.parse(env.store.getItem(k)); } catch (e) { return null; } };
+  let running = null, again = false;
+  async function api(cfg, path, method, body) {
+    const res = await env.fetch("https://api.github.com" + path, {method: method || "GET", cache: "no-store",
+      headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + cfg.token},
+      body: body && JSON.stringify(body)});
+    if (!res.ok) {
+      let why = "";
+      try { why = String((await res.json()).message || ""); } catch (x) {}
+      const e = new Error(res.status === 401 ? "The token is wrong or has expired."
+        : /rate limit/i.test(why) ? "GitHub's hourly limit is reached. It will sync later."
+        : "GitHub refused (" + res.status + "): " + (why.slice(0, 120) || "no reason given"));
+      e.status = res.status;
+      throw e;
+    }
+    return res.json();
+  }
+  async function findGist(cfg) {
+    let found = null;
+    for (let page = 1; page <= 10; page++) {
+      const list = await api(cfg, "/gists?per_page=100&page=" + page);
+      for (const g of list) if (g.description === GIST_DESC && g.files[GIST_FILE]
+        && (!found || g.created_at < found.created_at)) found = g;
+      if (list.length < 100) break;
+    }
+    return found && found.id;
+  }
+  async function pullPush() {
+    const cfg = read(SYNC_KEY);
+    if (!cfg) return;
+    env.note("busy");
+    let gist = null;
+    if (cfg.gist) {
+      try { gist = await api(cfg, "/gists/" + cfg.gist); }
+      catch (e) { if (e.status !== 404) throw e; cfg.gist = ""; env.store.removeItem(BASE_KEY); env.store.removeItem(TRY_KEY); }
+    }
+    if (!cfg.gist) {
+      cfg.gist = await findGist(cfg);
+      if (cfg.gist) gist = await api(cfg, "/gists/" + cfg.gist);
+    }
+    let theirs = null;
+    const f = gist && gist.files[GIST_FILE];
+    if (f) {
+      const text = f.truncated ? await (await env.fetch(f.raw_url, {cache: "no-store"})).text() : f.content;
+      theirs = JSON.parse(text);
+      if (!isObj(theirs) || theirs.app !== APP || !isObj(theirs.w)) throw new Error("The Gist does not hold a record of this app.");
+    }
+    const now = read(SYNC_KEY);
+    if (!now || now.token !== cfg.token) return;            // disconnected while waiting
+    const mine = JSON.parse(JSON.stringify(env.get()));
+    // got = {device: how many times it has sent}. When no answer came back to the last sending, this tells whether it arrived
+    const me = cfg.me = cfg.me || Math.random().toString(36).slice(2, 10), sent = read(TRY_KEY), times = x => (x && x.got && x.got[me]) || 0;
+    const base = sent && times(theirs) === times(sent) ? sent : read(BASE_KEY);
+    const merged = theirs ? mergeRecords(base, mine, theirs) : mine;
+    if (theirs) {
+      if (!same(merged, mine)) env.put(JSON.parse(JSON.stringify(merged)));
+      env.store.setItem(BASE_KEY, JSON.stringify(theirs));  // from here on this device holds all of theirs, even if sending fails
+    }
+    if (!theirs || !same(merged, theirs)) {
+      merged.got = Object.assign({}, merged.got, {[me]: Math.max(times(theirs), times(sent), times(merged)) + 1});
+      env.get().got = merged.got;
+      env.store.setItem(SYNC_KEY, JSON.stringify(cfg));
+      env.store.setItem(TRY_KEY, JSON.stringify(merged));
+      const files = {[GIST_FILE]: {content: JSON.stringify(merged)}};
+      if (cfg.gist) await api(cfg, "/gists/" + cfg.gist, "PATCH", {files});
+      else cfg.gist = (await api(cfg, "/gists", "POST", {description: GIST_DESC, public: false, files})).id;
+    }
+    const still = read(SYNC_KEY);
+    if (!still || still.token !== cfg.token) return;        // disconnected while sending
+    env.store.setItem(BASE_KEY, JSON.stringify(merged));
+    env.store.removeItem(TRY_KEY);
+    cfg.at = Date.now();
+    env.store.setItem(SYNC_KEY, JSON.stringify(cfg));
+    env.note("ok");
+  }
+  function run() {
+    if (running) { again = true; return running; }
+    running = pullPush().catch(e => env.note("error", e instanceof TypeError ? "Offline. It will sync later." : e.message))
+      .then(() => { running = null; if (again) { again = false; return run(); } });
+    return running;
+  }
+  return {
+    run,
+    config: () => read(SYNC_KEY),
+    connect(token) { env.store.setItem(SYNC_KEY, JSON.stringify({token, gist: ""})); env.store.removeItem(BASE_KEY); env.store.removeItem(TRY_KEY); return run(); },
+    disconnect() { env.store.removeItem(SYNC_KEY); env.store.removeItem(BASE_KEY); env.store.removeItem(TRY_KEY); }
+  };
+}
+
+function init() { S = load(); return S; }
+
+// ====================================================================================================
+// UI
+// ====================================================================================================
+if (HAS_DOM) (function () {
+const $ = s => document.querySelector(s);
+const SPK = '<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h3.6L12 19V5L6.6 9.5H3z"/><path class="wv" d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18 6a8.4 8.4 0 0 1 0 12"/></svg>';
+const RING = '<svg class="ring" viewBox="0 0 54 66" aria-hidden="true"><path class="r1" d="M50 34C50 15 38 5 24 5S4 16 4 33c0 14 6 24 15 27"/><circle cx="50" cy="34" r="2.700"/><path class="r2" d="M49 31C48 15 37 4.500 24 4.500S3.500 17 3.500 33c0 12 5 21 14 25"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const q = new URLSearchParams(location.search);
+const CALM = matchMedia("(prefers-reduced-motion: reduce)");
+if (/^\d{4}-\d\d-\d\d$/.test(q.get("today") || "")) FAKE_TODAY = q.get("today");
+init();
+
+// ---------- paper or night (Settings → Appearance; "auto" follows the system) ----------
+function applyTheme() {
+  const t = S.set.theme === "light" || S.set.theme === "dark" ? S.set.theme : "";
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  try { if (t) localStorage.setItem("vocab-zh:theme", t); else localStorage.removeItem("vocab-zh:theme"); } catch (e) {}
+  document.querySelector("meta[name=theme-color]").content = ink("--bg");
+}
+// ---------- how fast things move (Settings → Motion) ----------
+const SPEED = {sheetMs: 300, turnMs: 340}, SHOW = [["", "Normal"], ["fast", "Fast"], ["slow", "Slow"], ["off", "Off"]];
+const speed = k => { const x = S.set[k]; return typeof x === "number" && x >= 0 && x <= 1500 ? x : SPEED[k]; };
+const showPlays = () => !CALM.matches && S.set.show !== "off";
+function applyMotion() {
+  document.documentElement.style.setProperty("--sheet-t", speed("sheetMs") + "ms");
+  document.documentElement.style.setProperty("--turn-t", speed("turnMs") + "ms");
+}
+function applyLook() { applyTheme(); applyMotion(); }
+function ink(name) {   // the colour a variable has now, for the canvas
+  const t = $("#tip"), old = t.style.color;
+  t.style.color = `var(${name})`;
+  const c = getComputedStyle(t).color;
+  t.style.color = old;
+  return c;
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
+}
+window.toast = toast;
+function tip(html, x, y) {
+  const t = $("#tip");
+  t.innerHTML = html; t.hidden = false;
+  const w = t.offsetWidth, h = t.offsetHeight;
+  t.style.left = Math.max(6, Math.min(innerWidth - w - 6, x + 14)) + "px";
+  t.style.top = (y - h - 12 < 6 ? y + 18 : y - h - 12) + "px";
+}
+const untip = () => { $("#tip").hidden = true; };
+
+// ---------- voice ----------
+// Every word and sentence was recorded beforehand with a Kokoro voice, from the pinyin on the card (tools/record.py makes the files),
+// so a character with two readings is read as it is written there. The file name comes from the text itself, so the page needs no list
+// of files: tools/names.py must use the same rule. Without a recording (offline) the device's own Chinese voice reads it.
+const AUDIO = HAS_DOM && /^https?:$/.test(location.protocol) ? "audio/" : "https://nightshrine.github.io/vocab-drill-zh/audio/";
+function audioName(s) {   // cyrb53
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909);
+  b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909);
+  const x = (4294967296 * (2097151 & b) + (a >>> 0)).toString(16).padStart(14, "0");
+  return x.slice(-2) + "/" + x.slice(0, -2) + ".mp3";
+}
+const wordClip = e => [e.w, audioName(e.g ? "e|" + e.w : `w|${e.k}|${e.p}`)];   // the reading is part of the name: 长 (cháng) is not 长 (zhǎng)
+const exClip = e => (e.g ? wordClip(e) : [e.e, audioName("e|" + e.e)]);
+const relClip = d => (BY[d.k] ? wordClip(BY[d.k]) : [d.w, audioName(`r|${d.w}|${d.p}`)]);
+const clips = new Map(), CLIPS = 24;   // recordings fetched ahead of time, so that the next card speaks at once
+function warm([, f]) {
+  if (!f || clips.has(f)) return;
+  clips.set(f, "");
+  fetch(AUDIO + f).then(r => (r.ok ? r.blob() : Promise.reject(r.status))).then(b => { if (clips.has(f)) clips.set(f, URL.createObjectURL(b)); }).catch(() => clips.delete(f));
+  for (const [k, u] of clips) { if (clips.size <= CLIPS) break; clips.delete(k); if (u && player.src !== u) URL.revokeObjectURL(u); }
+}
+const PREFER = [/\(Premium\)/, /\(Enhanced\)/, /^Tingting|^婷婷/, /^Google/];
+function sayDevice(text) {
+  if (!window.speechSynthesis) return;
+  const all = speechSynthesis.getVoices(), zh = all.filter(v => /^(zh|cmn)[-_](Hans[-_])?CN/i.test(v.lang));   // not Cantonese, not Taiwan
+  if (all.length && !zh.length) return toast("The recording did not load, and this device has no Mandarin voice.");
+  let voice = null;
+  for (const re of PREFER) { voice = zh.find(v => re.test(v.name)); if (voice) break; }
+  voice = voice || zh.find(v => v.localService) || zh[0];
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.lang = voice ? voice.lang : "zh-CN";
+  speechSynthesis.speak(u);
+}
+const player = HAS_DOM ? new Audio() : null;   // one player for everything: a new clip stops the one before it
+let sayNo = 0;
+function say([text, f]) {
+  const no = ++sayNo;
+  if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.cancel(); }
+  player.pause();
+  if (!f) return sayDevice(text);
+  let done = false;
+  const other = () => { if (done || no !== sayNo) return; done = true; player.pause(); sayDevice(text); };
+  player.src = clips.get(f) || AUDIO + f;
+  player.onerror = other;
+  player.onplaying = () => { done = true; };
+  player.play().catch(e => { if (e.name !== "AbortError" && e.name !== "NotAllowedError") other(); });
+  setTimeout(() => { if (!player.readyState) other(); }, 4000);   // a very slow line
+}
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+  return ok;
+}
+const ZH = 'lang="zh-CN"';
+function exHtml(e, cover) {   // the example, with the headword in bold — or covered, on the cards from Japanese
+  let h = "", p = 0;
+  for (const i of e.at) { h += esc(e.e.slice(p, i)) + (cover ? `<span class="gap">${"＿".repeat(e.w.length)}</span>` : `<b>${esc(e.w)}</b>`); p = i + e.w.length; }
+  return h + esc(e.e.slice(p));
+}
+const spkEnd = h => `${h.slice(0, -1)}<span class="nw">${h.slice(-1)}\u00a0${SPK}</span>`;   // the speaker icon never stands alone on a new line
+const covered = e => `<div class="cex" ${ZH}>${exHtml(e, true)}</div><div class="ini">${e.ini.split(" ").map(x => esc(x) + "…").join(" ")}</div>`;
+const pyHtml = e => `<div class="cpy">${esc(e.ep)}</div>`;
+const noteHtml = e => (e.note ? `<div class="cnote" lang="ja">${esc(e.note)}</div>` : "");
+
+// ---------- the status of a word, and the words around it ----------
+function status(e) {
+  const r = R(e.k);
+  if (r[0] === 5) return isKnown(r) ? "known" : "mastered";
+  if (r[0]) return "learning";
+  return r[2] > 0 ? "seen" : "new";
+}
+const INK = {known: "k-m", mastered: "k-m", learning: "k-l", seen: "k-s", "new": "k-n"};
+function statusText(e) {
+  const r = R(e.k);
+  return {"new": "Not yet", seen: "Seen, not learned", learning: `Learning, stage ${r[0]} of 4`, mastered: "Mastered", known: "Already known"}[status(e)];
+}
+function relItems(list) {   // the dot shows how well you know the word, if this book has it
+  return list.map(([w, p, m, k]) => {
+    const hit = BY[k];
+    return `<li><button class="rel" data-rel data-k="${esc(k || "")}" data-w="${esc(w)}" data-p="${esc(p)}"${hit ? ` title="${statusText(hit)}"` : ""}>${hit ? `<i class="st ${INK[status(hit)]}"></i>` : ""}<b ${ZH}>${esc(w)}</b><i>${esc(p)}</i>${esc(m)}</button></li>`;
+  }).join("");
+}
+function relHtml(e) {
+  if (!e.sy.length && !e.an.length) return "";
+  return `<div class="rels">${e.sy.length ? `<div><h4>Similar</h4><ul>${relItems(e.sy)}</ul></div>` : ""}${e.an.length ? `<div><h4>Opposite</h4><ul>${relItems(e.an)}</ul></div>` : ""}</div>`;
+}
+const wsize = w => (w.length > 9 ? " l3" : w.length > 5 ? " l2" : "");
+
+// ---------- routing ----------
+let route = "home";
+let box = "cur";   // the drill on the screen: "cur" = words, "gcur" = the Grammar page. Both can be open at the same time
+const drilling = () => route === "drill" || route === "gdrill";
+const listMode = () => box === "cur" && S.set.mode === "list";
+function go(r) { if (location.hash === "#" + r) render(); else location.hash = r; }
+function headline() { const v = computeV(); $("#hv").textContent = `${num(v)} words · ${levelInfo(v).name}`; }
+function render() {
+  route = (location.hash || "#home").slice(1) || "home";
+  if (route === "drill" && !S.cur) route = "home";
+  if (route === "gdrill" && !S.gcur) route = "grammar";
+  const b = route === "gdrill" || route === "grammar" ? "gcur" : "cur";
+  if (b !== box) { box = b; opened = false; armed = 0; }
+  if (route === "report" && !S.last) route = "home";
+  untip();
+  if ($("#dlg").open) $("#dlg").close();
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.tab === (route === "gdrill" ? "grammar" : route)));
+  $("#foot").hidden = !drilling();
+  document.body.classList.toggle("drilling", drilling());
+  headline();
+  ({home: renderHome, drill: renderDrill, gdrill: renderDrill, report: renderReport, words: renderWords, grammar: renderGrammar, settings: renderSettings}[route] || renderHome)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+function repaint() { if (route === "home") { drawGrowth(); drawMap(); } if (route === "report") { drawGrowth(); drawMap(); } if (route === "words") paintWords(); }
+let rsz = null;
+window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(repaint, 120); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { applyTheme(); repaint(); });
+
+// ====================================================================================================
+// Home
+// ====================================================================================================
+const SIZES = [10, 20, 30, 45, 60, 90, 180];
+const RANGES = [["goal", "To goal"], ["14", "2 weeks"], ["30", "1 month"], ["90", "3 months"], ["all", "All"]];
+const hasGoal = () => S.set.target > 0 && !!S.set.targetDate && dayDiff(today(), S.set.targetDate) > 0;
+let lookBack = "all";   // the period on the report, which looks back; the one on the home page is saved
+const range = () => { const r = route === "report" ? lookBack : String(S.set.range || "goal"); return r === "goal" && !hasGoal() ? "all" : r; };
+// the edges of a stack of n cards out of N (a stack of 180 is thicker than a stack of 10)
+const stack = n => { const k = n <= 0 ? 0 : Math.min(9, 1 + Math.floor(n / 20)); return Array.from({length: k * 2}, (_, i) => `${i + 1}px ${i + 1}px 0 ${i % 2 ? "var(--line)" : "var(--page)"}`).join(", ") || "0 0 0 transparent"; };
+
+// ---------- behind or on track: the first thing to see about the goal ----------
+function goalStatus(v, T) {
+  if (!hasGoal() || v >= S.set.target) return null;
+  const left = dayDiff(T, S.set.targetDate), need = (S.set.target - v) / left, p = Math.max(0, pace(v, T)), e = eta(v, S.set.target, T);
+  return {ok: p >= need, need, p, left, when: e ? e.when : null, late: e ? dayDiff(S.set.targetDate, e.when) : null, by: v + p * left};
+}
+function spell(d) {   // a number of days, in the unit that is easiest to feel
+  const [n, w] = d < 14 ? [d, "day"] : d < 60 ? [Math.round(d / 7), "week"] : d < 730 ? [Math.round(d / 30.4), "month"] : [Math.round(d / 365), "year"];
+  return `${n} ${w}${n !== 1 ? "s" : ""}`;
+}
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.800 2.600"/></svg>', CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M7.500 12.400l3.100 3.100 6-6.600"/></svg>';
+function paceHtml(g, back) {
+  const goal = `${num(S.set.target)} words`, by = fmtDate(S.set.targetDate), top = Math.max(g.need, g.p), pc = x => (x / top * 100).toFixed(1) + "%";
+  const how = g.ok ? (g.late < 0 ? `${spell(-g.late)} early` : "right on time") : g.when ? `${spell(g.late)} late` : "no gain in 7 days";
+  const line = g.when ? `At this pace: ${goal} on ${fmtDate(g.when)}` : `Your goal: ${goal} by ${by}`;
+  return `<div class="pace ${g.ok ? "good" : "late"} nums"><h2>${g.ok ? CHECK : CLOCK}${g.ok ? (back ? "Back on track" : "On track") : "Behind"}</h2>
+    <div class="how"><b>${how}</b><span>${line}</span></div>
+    <div class="gauge"><i style="width:${pc(g.p)}"></i><u style="left:${pc(g.need)}"></u></div>
+    <div class="ends">${g.ok ? `<span>Needed <b>+${Math.floor(g.need)}</b> a day</span><span>Your pace <b>+${Math.ceil(g.p)}</b> a day</span>`
+      : `<span>Your pace <b>+${Math.floor(g.p)}</b> a day</span><span>Needed <b>+${Math.ceil(g.need)}</b> a day</span>`}</div></div>`;
+}
+function growthText(v, T, p) {   // what the chart says, in words
+  if (!(S.set.target > 0) || !S.set.targetDate) return ["Vocabulary over time", p > 0 ? `+${p.toFixed(0)} words a day over the last 7 days` : ""];
+  const left = dayDiff(T, S.set.targetDate), by = fmtDate(S.set.targetDate);
+  if (v >= S.set.target) return [`Goal reached: ${num(S.set.target)} words`, `You planned it for ${by}.`];
+  if (left <= 0) return [`The goal date has passed, with ${num(S.set.target - v)} words to go`, `The goal was ${num(S.set.target)} by ${by}. You can set a new date in Settings.`];
+  return ["", ""];   // the band above the chart says it
+}
+// ---------- the pyramid: one tier for each HSK level, with the number of words it asks for ----------
+// Finished tiers are solid, the tier you are in fills up from the left, and today's words are the red slice at its edge.
+function pyramidHtml(v, gain) { return `<div class="pyr" id="pyr" role="group" aria-label="HSK levels, by vocabulary size">${tiersHtml(v, gain)}</div>`; }
+const tierPart = (t, x) => Math.max(0, Math.min(1, (x - t.lo) / (t.hi - t.lo)));
+function tiersHtml(v, gain) {
+  const at = levelInfo(v).i, TALL = 1.4, GAP = .08, TOP = 40, goal = S.set.target;
+  const all = TIERS.length - 1 + TALL + GAP * (TIERS.length - 1), wide = y => 100 - (100 - TOP) * y / all;   // width in % at a height, so all sides make one slope
+  let y = 0;
+  return TIERS.map((t, i) => {
+    const tall = i === at ? TALL : 1, w0 = wide(y), w1 = wide(y + tall), d = (w0 - w1) / 2 / w0 * 100;
+    y += tall + GAP;
+    const f = tierPart(t, v), f0 = tierPart(t, v - gain), edge = x => [(d + x * (100 - 2 * d)).toFixed(2) + "%", (x * 100).toFixed(2) + "%"];
+    const text = `<b>${t.name}</b><span>${i === at ? `${num(v)} of ${num(t.hi)}` : `${num(t.hi)}${i ? "" : " words"}`}</span>${
+      i === at ? "<em>you</em>" : goal > v && goal > t.lo && goal <= t.hi ? `<em class="aim">goal</em>` : ""}`;
+    const ink = (c, p, q) => { const [a, b] = edge(p), [e, g] = edge(q); return q > p ? `<div class="ink ${c}" aria-hidden="true" style="--a:${a};--b:${b};clip-path:polygon(${a} 0,${e} 0,${g} 100%,${b} 100%)">${text}</div>` : ""; };
+    return `<div class="tier${i === at ? " now" : ""}" data-tier="${i}" style="--t:${tall};--i:${i};--d:${d.toFixed(2)}%;width:${w0.toFixed(2)}%">${text}${ink(i < at ? "k-m" : "k-l", 0, f0)}${ink("k-h", f0, f)}</div>`;
+  }).reverse().join("");
+}
+function tierTip(i, v, T) {
+  const t = TIERS[i], li = levelInfo(v), e = i > li.i ? eta(v, t.lo, T) : null;
+  const passed = i < li.i && S.log.length && S.log[0][1] < t.hi ? S.log.find(x => x[1] >= t.hi) : null;
+  return `<b>${t.name}: ${num(t.hi)} words in all</b><br>${
+    i < li.i ? (passed ? `reached on ${fmtDate(passed[0])}` : "reached")
+    : i === li.i ? `you are here, with ${num(v)}${v < t.hi ? `<br>${num(t.hi - v)} more to finish it` : ""}`
+    : `begins after ${num(t.lo - v)} more words${e ? `<br>about ${fmtDate(e.when)} at this pace` : ""}`}`;
+}
+function startPyramid(v, T) {
+  const el = $("#pyr"), show = ev => { const x = ev.target.closest(".tier"); if (x) tip(tierTip(+x.dataset.tier, v, T), ev.clientX, ev.clientY); else untip(); };
+  el.addEventListener("pointermove", show);
+  el.addEventListener("pointerdown", show);
+  el.addEventListener("pointerleave", untip);
+}
+
+function renderHome() {
+  const T = today(), st = stats(), v = st.v, li = levelInfo(v), goal = S.set.goal || 180;
+  const before = S.log.filter(x => x[0] < T);
+  const dToday = before.length ? v - before[before.length - 1][1] : (S.log.length ? v : 0);
+  const p = pace(v, T), e = v < li.hi ? eta(v, li.hi, T) : null;
+  const begun = WORDS.some(e => S.w[e.k]), fresh = !begun && !S.cur;
+  const [gTitle, gSub] = growthText(v, T, p), gs = goalStatus(v, T);
+  const gain = before.length ? Math.max(0, dToday) : 0;
+
+  $("#view").innerHTML = `
+  ${fresh ? `<section class="welcome">
+    <h1>${num(st.total)} Chinese words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1]}</h1>
+    <ol>
+      <li>Choose how many words to study and press <b>Start</b>. New words begin at HSK 1 and go up, the most frequent first.</li>
+      <li>On each card press <kbd>K</kbd> if you know it, <kbd>L</kbd> if you know it perfectly (master), <kbd>J</kbd> if you don't.</li>
+      <li>Words you know come back after 3, 7, 14 and 30 days. From the third review you must recall the Chinese word from Japanese. After the last review the word is mastered, and it is checked again 90 days later and 180 days after that.</li>
+      <li>If you forget a word, it goes down two stages and comes back sooner. Due reviews come first and fill up to 80% of a drill.</li>
+    </ol>
+    <div class="sub">Not a beginner? Mark the easy levels as already known (you can still change single words in <a href="#words">Words</a>):</div>
+    <div class="sizes">${HAVE.slice(0, Math.min(3, HAVE.length - 1)).map((l, i) => `
+      <button class="chip" data-act="place" data-n="${i + 1}">I know HSK ${i ? "1–" : ""}${l}</button>`).join("")}
+    </div>
+  </section>` : ""}
+  <div class="lead">
+    <section class="peak">
+      <div class="phead"><div class="count">${num(v)}</div>
+        <div><p class="size">words you know, working on <b>${li.name}</b></p>
+        <p class="sub nums">${dToday ? `${gain ? '<i class="st k-h"></i>' : ""}${dToday > 0 ? "+" : "−"}${num(Math.abs(dToday))} today. ` : ""}${v < li.hi ? `<b>${num(li.hi - v)}</b> more to finish it${e ? `, about ${fmtDay(e.when)} at this pace` : ""}.` : ""}</p></div></div>
+      ${pyramidHtml(v, gain)}
+    </section>
+    <section class="grow">
+      ${gs ? paceHtml(gs) : ""}
+      <div class="chead"><div>${gs ? `<p class="sub nums">Goal: <b>${num(S.set.target)}</b> by ${fmtDate(S.set.targetDate)}.<br>${gs.ok ? `At this pace: <b>${num(gs.by)}</b>.` : `At this pace: only <b>${num(gs.by)}</b>.`}</p>` : `<h2>${gTitle}</h2>${gSub ? `<p class="sub nums">${gSub}</p>` : ""}`}</div>
+        <div class="switch" id="ranges" role="group" aria-label="Period">${rangeButtons()}</div></div>
+      <div class="chart" id="growth"></div>
+    </section>
+    <div class="ringcard strip">${RING}<div class="wcard" id="startcard"></div></div>
+  </div>
+  <section class="block figs nums">
+    <div><div class="lab">Seen today</div><div class="val">${num(st.seenToday)} <small>of ${goal}</small></div>
+      <div class="meter"><i style="width:${Math.min(100, st.seenToday / goal * 100)}%"></i></div></div>
+    <div><div class="lab">Learned today</div><div class="val">${num(st.todayNew + st.todayRev + st.todayMast)}</div>
+      <div class="sub">${st.todayNew} new, ${st.todayRev + st.todayMast} reviewed</div></div>
+    <div><div class="lab">Due for review</div><div class="val">${num(st.due)}</div><div class="sub">words whose review day has come</div></div>
+    <div><div class="lab">Streak</div><div class="val">${st.streak} <small>day${st.streak !== 1 ? "s" : ""}</small></div>
+      <div class="sub">7 days: ${num(st.weekSeen)} seen, ${num(st.weekLearned)} learned</div></div>
+  </section>
+  <section class="block">
+    <h2>All ${num(st.total)} words, one square each</h2>
+    ${mapHtml(st, st.todayNew + st.todayRev + st.todayMast ? "Learned today" : "")}
+    <details class="tbl"><summary>Table</summary><table><tr><th>Level</th><th>Mastered</th><th>Learning</th><th>Seen</th><th>Not yet</th><th>All</th></tr>
+      ${HAVE.map(l => { const x = st.lv[l]; return `<tr><td>${lvName(l)}</td><td>${num(x.m)}</td><td>${num(x.l)}</td><td>${num(x.s)}</td><td>${num(x.n)}</td><td>${num(x.t)}</td></tr>`; }).join("")}
+    </table></details>
+  </section>
+  <div class="block cols">
+    <section><h3>Learning stages</h3>
+      ${[1, 2, 3, 4].map(s => stRow(`Stage ${s}`, `next in ${IV[s]} days`, st.stage[s], st)).join("")}
+      ${stRow("Mastered", "", st.mastered, st)}
+      ${st.known ? `<div class="sub">and ${num(st.known)} words you already knew</div>` : ""}</section>
+    <section><h3>More numbers</h3><div class="facts">
+      <div title="Stage 4 and mastered words: you recalled the Chinese word from Japanese"><span>Can recall from Japanese</span><b>${num(st.active)}</b></div>
+      <div><span>Seen so far</span><b>${num(st.seen)}</b></div>
+      <div><span>Learned so far</span><b>${num(st.learning + st.mastered)}</b></div>
+      <div><span>Mastered</span><b>${num(st.mastered)}</b></div>
+      <div><span>Grammar sentences learned</span><b>${num(GRAM.filter(x => R(x.k)[0]).length)} of ${num(GRAM.length)}</b></div>
+      ${LADDER.some(l => st.ladder[l]) ? `<div class="wide"><span>Words left (new words come in this order)</span><b>${HAVE.filter(l => st.ladder[l] !== undefined).map(l => `${lvName(l)}: ${num(st.ladder[l])}`).join(" · ")}</b></div>` : ""}
+    </div></section>
+  </div>`;
+  renderStart();
+  drawGrowth();
+  startPyramid(v, T);
+  const hot = new Set();
+  WORDS.forEach(x => { const r = R(x.k); if (r[0] && r[1] === T && !isKnown(r) && r[4] !== "f") hot.add(x.k); });
+  startMap(hot, false);
+}
+function rangeButtons() {
+  return RANGES.filter(r => r[0] !== "goal" || hasGoal()).map(([k, n]) => `<button class="${range() === k ? "on" : ""}" aria-pressed="${range() === k}" data-act="range" data-r="${k}">${n}</button>`).join("");
+}
+function stRow(name, note, n, st) {
+  const max = Math.max(1, st.mastered, ...st.stage);
+  return `<div class="strow"><span>${name}${note ? `<small>${note}</small>` : ""}</span>
+    <span class="stbar">${n ? `<i${note ? "" : ' class="m"'} style="width:${n / max * 76}%"></i>` : ""}${num(n)}</span></div>`;
+}
+function renderStart() {
+  const el = $("#startcard");
+  if (!el) return;
+  el.classList.toggle("going", !!S.cur);
+  if (S.cur) {
+    const N = S.cur.items.length, known = S.cur.marks.filter(Boolean).length;
+    el.style.setProperty("--stack", stack(N - S.cur.i));
+    el.innerHTML = `<h3>Drill in progress</h3><div class="bigt">Card ${Math.min(S.cur.i + 1, N)} of ${N}</div>
+      <p class="sub">${known} marked so far${S.cur.date !== today() ? `, started ${fmtDay(S.cur.date)}` : ""}</p>
+      <p class="sub nums backlog">${backlogHtml(today())}</p>
+      <button class="primary big" data-act="continue">Continue <kbd>Enter</kbd></button>
+      <button class="plain" data-act="finish-now">Finish &amp; save now</button>`;
+    return;
+  }
+  const n = S.set.n || 30, pv = pick(n).seq;
+  const cnt = w => pv.filter(x => x.y === w || x.why === w).length;
+  const rev = cnt("due") + cnt("again"), rec = pv.filter(x => x.r).length;
+  const lv = {};
+  pv.filter(x => x.why === "new").forEach(x => { lv[x.e.lv] = (lv[x.e.lv] || 0) + 1; });
+  const lvs = HAVE.filter(l => lv[l]).map(l => `${lv[l]}\u00a0from\u00a0HSK\u00a0${l}`).join(", ");
+  el.style.setProperty("--stack", stack(pv.length));
+  el.innerHTML = `<h3>How many words?</h3>
+    <div class="sizes">${SIZES.map(x => `<button class="chip${x === n ? " on" : ""}" aria-pressed="${x === n}" data-act="size" data-n="${x}">${x}</button>`).join("")}
+      <input type="number" id="nsize" min="1" max="500" placeholder="other" value="${SIZES.includes(n) ? "" : n}" aria-label="Number of words"></div>
+    <p class="sub nums">${pv.length ? `<b>${rev}</b> review${rev !== 1 ? "s" : ""}${rec ? ` (${rec} from Japanese)` : ""} and <b>${pv.length - rev}</b> new${lvs ? ` (${lvs})` : ""}`
+      : "No more words for today — every word left was already shown today. Come back tomorrow."}</p>
+    ${WORDS.some(e => S.w[e.k]) ? `<p class="sub nums backlog">${backlogHtml(today())}</p>` : ""}
+    <button class="primary big" data-act="start"${pv.length ? "" : " disabled"}>Start ${pv.length} words <kbd>Enter</kbd></button>`;
+}
+
+// ---------- growth: vocabulary size above, words seen a day below, on one time axis ----------
+function ticks(lo, hi, n) {
+  const raw = (hi - lo) / n || 1, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(s => s >= raw) || 10 * mag;
+  const out = [];
+  for (let x = Math.floor(lo / step) * step; x < hi + step - 1e-9; x += step) out.push(Math.round(x));
+  return out;
+}
+function drawGrowth() {
+  const el = $("#growth");
+  if (!el) return;
+  const T = today(), v = computeV(), p = pace(v, T), dgoal = S.set.goal || 180, rg = range(), target = S.set.target;
+  const log = S.log.filter(x => x[0] < T);
+  if (S.log.length) log.push([T, v]);
+  const began = [log.length ? log[0][0] : "", Object.keys(S.days).sort()[0] || ""].filter(Boolean).sort()[0];
+  if (!began) { el.innerHTML = `<p class="empty">Your vocabulary size and the words you see each day are plotted here after your first drill.</p>`; return; }
+  const from = [rg === "goal" || rg === "all" ? began : [began, addDays(T, 1 - rg)].sort()[1], addDays(T, -6)].sort()[0];
+  const to = rg === "goal" ? S.set.targetDate : T, span = dayDiff(from, to) + 1, left = dayDiff(T, to), fv = v + Math.max(0, p) * left;
+  // the points in this period; the line enters from the left edge if the log is older
+  let pts = log.filter(x => x[0] >= from);
+  const prev = log.filter(x => x[0] < from).pop();
+  if (prev && pts.length && pts[0][0] > from) pts = [[from, prev[1] + (pts[0][1] - prev[1]) * dayDiff(prev[0], from) / dayDiff(prev[0], pts[0][0])]].concat(pts);
+
+  const W = Math.max(300, el.clientWidth), small = W < 520, m = {l: 48, r: 56, t: 26}, h1 = small ? 190 : innerHeight < 780 ? 112 : 196, y2 = m.t + h1 + 46, h2 = small ? 54 : 70, H = y2 + h2 + 26;
+  const band = (W - m.l - m.r) / span, X = d => m.l + band * (dayDiff(from, d) + .5);
+  const vals = pts.map(x => x[1]);
+  if (rg === "goal") vals.push(target, Math.min(fv, target * 1.15));
+  if (!vals.length) vals.push(v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 10) hi = lo + 10;
+  const tk = ticks(lo, hi, small ? 3 : 4);
+  lo = tk[0]; hi = tk[tk.length - 1];
+  const Y = y => m.t + h1 * (1 - (y - lo) / (hi - lo)), base = y2 + h2;
+  const lvls = TIERS.filter(t => t.hi > lo && t.hi <= hi);
+  // days: one bar each; when the bars get too thin, one bar a week with the average per day
+  const every = band < 2.6 ? 7 : 1, bars = [];
+  for (let d = from; d <= T; d = addDays(d, every)) {
+    const ds = Array.from({length: every}, (_, i) => addDays(d, i)).filter(x => x <= T);
+    bars.push({d, x: X(d) - band / 2, w: band * ds.length, n: ds.reduce((a, x) => a + (S.days[x] || 0), 0) / ds.length});
+  }
+  const top2 = Math.max(dgoal * 1.12, ...bars.map(b => b.n)), Y2 = n => base - h2 * n / top2;
+  // dates under the chart: days, weeks or the first of each month
+  const xt = [];
+  if (span > 75) { for (let i = 0; i < span; i++) { const d = addDays(from, i); if (d.slice(8) === "01") xt.push(d); } }
+  else { const step = Math.max(1, Math.ceil(span / (small ? 4 : 7))); for (let i = span - 1; i >= 0; i -= step) xt.push(addDays(from, i)); }
+  const skip = Math.ceil(xt.length / (small ? 5 : 9));
+  const mon = d => (span > 75 ? MONTHS[+d.slice(5, 7) - 1] : fmtDay(d));
+  const path = pts.map((x, i) => (i ? "L" : "M") + X(x[0]).toFixed(1) + " " + Y(x[1]).toFixed(1)).join(" ");
+  const xT = X(T), yT = Y(v), ahead = rg === "goal" && v < target;
+  const run = d => 104 * d / Math.max(1, X(to) - xT);   // how much a line falls over the width of the label
+  const over = Y(fv) - 14, clear = over - 14 > Y(target) + run(yT - Y(target)) + 4;
+  const labelY = clear ? over : Math.min(Y(fv) + run(yT - Y(fv)) + 18, m.t + h1 - 6);
+  const col = b => { const w = Math.max(1.5, Math.min(24, b.w - (b.w > 5 ? 2 : .8))), x = b.x + (b.w - w) / 2, y = Y2(b.n), r = Math.min(3, w / 2, base - y);
+    return `<path class="col${b.n < dgoal ? " off" : ""}" d="M${x.toFixed(1)} ${base}V${(y + r).toFixed(1)}q0 ${-r} ${r} ${-r}h${(w - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}V${base}Z"/>`; };
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Vocabulary size and words seen per day, ${fmtDate(from)} to ${fmtDate(to)}. Now ${num(v)} words.">
+    ${tk.map(t => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${m.l - 9}" y="${Y(t) + 5}" text-anchor="end">${num(t)}</text>`).join("")}
+    ${lvls.map(t => `<line class="lvl" x1="${m.l}" x2="${W - m.r}" y1="${Y(t.hi)}" y2="${Y(t.hi)}"/><text x="${W - m.r + 8}" y="${Y(t.hi) + 5}">${t.name}</text>`).join("")}
+    ${pts.length > 1 ? `<path class="area" d="${path} L${xT.toFixed(1)} ${m.t + h1} L${X(pts[0][0]).toFixed(1)} ${m.t + h1} Z"/>` : ""}
+    ${ahead ? `<line class="need" x1="${xT}" y1="${yT}" x2="${X(to)}" y2="${Y(target)}"/>
+      ${p > 0 ? `<line class="fore ${fv >= target ? "good" : "late"}" x1="${xT}" y1="${yT}" x2="${fv <= hi ? X(to) : xT + (X(to) - xT) * (hi - v) / (fv - v)}" y2="${Y(Math.min(fv, hi))}"/>` : ""}
+      <circle class="aim" cx="${X(to)}" cy="${Y(target)}" r="5"/>
+      <text class="strong" x="${X(to) - 12}" y="${Y(target) - 9}" text-anchor="end">goal ${num(target)}</text>
+      ${p > 0 && fv < target ? `<text x="${X(to)}" y="${labelY}" text-anchor="end">${num(fv)} at this pace</text>` : ""}` : ""}
+    ${pts.length > 1 ? `<path class="line" pathLength="1" d="${path}"/>` : ""}
+    <circle class="dot" cx="${xT}" cy="${yT}" r="5.500"/>
+    <text class="strong" x="${xT - (rg === "goal" ? 8 : 0)}" y="${yT - 13}" text-anchor="end">${num(v)}</text>
+    <text x="${m.l}" y="${y2 - 12}">Words seen a day${every > 1 ? ", weekly average" : ""}</text>
+    ${bars.filter(b => b.n).map(col).join("")}
+    <line class="need" x1="${m.l}" x2="${W - m.r}" y1="${Y2(dgoal)}" y2="${Y2(dgoal)}"/><text x="${W - m.r + 8}" y="${Y2(dgoal) + 5}">${num(dgoal)}</text>
+    <line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>
+    ${xt.filter((_, i) => i % skip === 0).map(d => `<text x="${X(d)}" y="${H - 7}" text-anchor="middle">${mon(d)}</text>`).join("")}
+    <line class="axis" id="gx" y1="${m.t}" y2="${base}" hidden/><circle class="dot" id="gd" r="5" hidden/>
+    <rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="ghit"/></svg>
+    <details class="tbl"><summary>Table</summary><div class="scroll"><table><tr><th>Day</th><th>Words you know</th><th>Seen that day</th></tr>
+      ${Array.from({length: dayDiff(from, T) + 1}, (_, i) => addDays(T, -i)).map(d => { const x = log.find(y => y[0] === d); return x || S.days[d] ? `<tr><td>${fmtDate(d)}</td><td>${x ? num(x[1]) : "–"}</td><td>${num(S.days[d] || 0)}</td></tr>` : ""; }).join("")}</table></div></details>`;
+  const svg = el.querySelector("svg"), gx = $("#gx"), gd = $("#gd");
+  const off = () => { gx.setAttribute("hidden", ""); gd.setAttribute("hidden", ""); untip(); };
+  $("#ghit").addEventListener("pointermove", ev => {
+    const bx = svg.getBoundingClientRect(), i = Math.floor(((ev.clientX - bx.left) * W / bx.width - m.l) / band);
+    const d = addDays(from, Math.max(0, Math.min(span - 1, i))), n = dayDiff(T, d);
+    gx.removeAttribute("hidden"); gx.setAttribute("x1", X(d)); gx.setAttribute("x2", X(d));
+    let at = null, html = "";
+    if (n > 0) {
+      at = v + (target - v) * n / left;
+      html = `<b>${num(at)} words needed</b><br>${num(v + Math.max(0, p) * n)} at this pace<br>${fmtDate(d)}`;
+    } else {
+      const x = log.filter(y => y[0] <= d).pop(), s = S.days[d] || 0;
+      if (x) at = x[1];
+      html = `${x ? `<b>${num(x[1])} words</b><br>` : ""}${num(s)} seen${s >= dgoal ? ", goal reached" : ""}<br>${fmtDate(d)}`;
+    }
+    if (at !== null && at >= lo && at <= hi) { gd.removeAttribute("hidden"); gd.setAttribute("cx", X(d)); gd.setAttribute("cy", Y(at)); } else gd.setAttribute("hidden", "");
+    tip(html, ev.clientX, ev.clientY);
+  });
+  $("#ghit").addEventListener("pointerleave", off);
+}
+
+// ---------- the map: every word is one square, and the ink spreads from the left ----------
+let MAP = {hot: new Set(), order: [], shown: 0, cells: {}};
+function mapHtml(st, hotName) {
+  const sum = k => HAVE.reduce((a, l) => a + st.lv[l][k], 0);
+  return `<div class="legend"><span><i class="k-m"></i>Mastered or known<b>${num(sum("m"))}</b></span><span><i class="k-l"></i>Learning<b>${num(sum("l"))}</b></span>
+      <span><i class="k-s"></i>Seen, not learned<b>${num(sum("s"))}</b></span><span><i class="k-n"></i>Not yet<b>${num(sum("n"))}</b></span>${hotName ? `<span><i class="k-h"></i>${hotName}</span>` : ""}</div>
+    <div id="map">${HAVE.map(l => { const x = st.lv[l]; return `<div class="mrow"><button class="mlv" data-act="level" data-lv="${l}" title="Show the HSK ${l} words"><b>${lvName(l)}</b><span>${num(x.m + x.l)} of ${num(x.t)}</span></button>
+      <div class="mbox"><canvas data-lv="${l}" role="img" aria-label="${lvName(l)}: ${num(x.m)} mastered or known, ${num(x.l)} learning, ${num(x.s)} seen, ${num(x.n)} not yet"></canvas><i hidden></i></div></div>`; }).join("")}</div>`;
+}
+function startMap(hot, play) {
+  const rank = e => { const r = R(e.k); return r[0] === 5 ? 0 : r[0] ? 5 - r[0] : r[2] > 0 ? 5 : 6; };
+  MAP = {hot, order: [...hot], shown: hot.size, cells: {}};
+  HAVE.forEach(l => { MAP.cells[l] = WORDS.filter(e => e.lv === l).map(e => [rank(e), e]).sort((a, b) => a[0] - b[0] || a[1].i - b[1].i).map(x => x[1]); });
+  if (!play || CALM.matches || !hot.size) return drawMap();
+  // the words of this drill light up one after another, once the map is on the screen
+  const mine = MAP, dur = Math.min(1600, 400 + hot.size * 14);
+  let t0 = 0;
+  mine.shown = 0; drawMap();
+  const step = t => {
+    if (MAP !== mine || !$("#map")) return;
+    t0 = t0 || t + 200;
+    const n = Math.round(Math.max(0, Math.min(1, (t - t0) / dur)) * hot.size);
+    if (n !== mine.shown) { mine.shown = n; drawMap(); }
+    if (n < hot.size) requestAnimationFrame(step);
+  };
+  new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); requestAnimationFrame(step); } }, {rootMargin: "0px 0px -140px 0px"}).observe($("#map"));
+}
+function drawMap() {
+  if (!$("#map")) return;
+  const C = {known: ink("--mast"), mastered: ink("--mast"), learning: ink("--learn"), seen: ink("--seen"), "new": ink("--blank")}, hotC = ink("--hot");
+  const lit = new Set(MAP.order.slice(0, MAP.shown)), dpr = Math.min(3, window.devicePixelRatio || 1);
+  document.querySelectorAll("#map canvas").forEach(cv => {
+    const W = cv.clientWidth, cells = MAP.cells[cv.dataset.lv], n = cells.length, size = W < 500 ? 6 : 8;
+    const rows = Math.max(1, Math.ceil(n / Math.floor(W / size))), cols = Math.ceil(n / rows), pw = W / cols;
+    cv.height = rows * size * dpr; cv.width = W * dpr; cv.style.height = rows * size + "px";
+    cv._g = {rows, pw, size};
+    const g = cv.getContext("2d");
+    g.scale(dpr, dpr);
+    cells.forEach((e, i) => {
+      g.fillStyle = lit.has(e.k) ? hotC : C[status(e)];
+      g.fillRect(Math.floor(i / rows) * pw, (i % rows) * size, pw - 1.5, size - 1.5);
+    });
+  });
+}
+function mapAt(ev) {
+  const cv = ev.target.closest && ev.target.closest("#map canvas");
+  if (!cv || !cv._g) return null;
+  const b = cv.getBoundingClientRect(), {rows, pw, size} = cv._g;
+  const c = Math.floor((ev.clientX - b.left) / pw), r = Math.floor((ev.clientY - b.top) / size), e = r >= 0 && r < rows ? MAP.cells[cv.dataset.lv][c * rows + r] : null;
+  return e ? {e, c, r, cv} : null;
+}
+function mapOff() { document.querySelectorAll("#map .mbox i").forEach(i => { i.hidden = true; }); }
+$("#view").addEventListener("pointermove", ev => {
+  if (!ev.target.closest("#map")) return;
+  const h = mapAt(ev);
+  mapOff();
+  if (!h) return untip();
+  const i = h.cv.nextElementSibling, {pw, size} = h.cv._g;
+  i.hidden = false;
+  i.style.cssText = `left:${h.c * pw - 3}px;top:${h.r * size - 3}px;width:${pw + 4.5}px;height:${size + 4.5}px`;
+  tip(`<span class="w" ${ZH}>${esc(h.e.w)}</span> ${esc(h.e.p)}<br>${esc(h.e.m)}<br>${statusText(h.e)}`, ev.clientX, ev.clientY);
+});
+$("#view").addEventListener("pointerout", ev => { if (ev.target.matches("#map canvas")) { mapOff(); untip(); } });
+
+function place(n) {  // mark the first n levels as already known
+  const T = today();
+  let c = 0;
+  WORDS.forEach(e => { if (lvIdx(e) < n && R(e.k)[0] === 0) { const r = M(e.k); r[0] = 5; r[1] = T; r[4] = "skip"; c++; } });
+  logV(); save(true);
+  toast(`${num(c)} words marked as known.`);
+  render();
+}
+function resume(r) { started = true; opened = false; speakFirst = true; go(r || "drill"); }
+function begin() { if (startDrill(S.set.n || 30)) resume(); }
+
+// ====================================================================================================
+// Drill — one card at a time, or the list. D() is the drill on the screen: words, or the sentences of the Grammar page
+// ====================================================================================================
+const HELP = "Space show answer · Enter / R hear word · H hear example · N copy word · M copy example · J don't know · K know · L master · ← back · → next";
+const GRAMMAR_HELP = "Space show answer · Enter / R hear sentence · N copy sentence · J don't know · K know · L master · ← back · → next";
+const LIST_HELP = "Tick the words you know (left box). Tick \"master\" only for words you know perfectly. On JA → ZH cards, tick only if you recalled the Chinese word. A word without a tick counts as one you don't know. Tap a card to hear the word, or the example to hear the sentence. Then press Finish.";
+let started = false, opened = false, shownAll = false, noteTimer = null, armed = 0, speakFirst = false;
+const D = () => S[box];
+const dItems = () => D().items.map((it, i) => Object.assign({n: i + 1, r: it.r, y: it.y}, BY[it.k], {idx: i}));
+const nKnow = () => D().marks.filter(x => x === 1).length, nMast = () => D().marks.filter(x => x === 2).length, nNo = () => D().marks.filter(x => x === 0).length;
+const tally = () => `<b>${nKnow() + nMast()}</b> known${nMast() ? `, <b>${nMast()}</b> of them mastered` : ""}`;
+function renderDrill() {
+  const items = dItems(), N = items.length, nRec = items.filter(x => x.r).length, mode = listMode() ? "list" : "card";
+  $("#view").innerHTML = `<div class="dhead">
+      <h1>${box === "gcur" ? `${N} sentence${N !== 1 ? "s" : ""}, English to Chinese` : `${N} word${N !== 1 ? "s" : ""}${nRec ? `, ${nRec} from Japanese` : ""}`}</h1>
+      <span class="tally" id="count"></span>
+      ${box === "gcur" ? "" : `<button id="mode">${mode === "card" ? "List view" : "Card view"}</button>`}
+      ${mode === "list" ? `<button id="toggle">${shownAll ? "Hide all answers" : "Show all answers"}</button>` : ""}
+    </div>
+    ${mode === "card" ? `<section id="card"><div id="ticks"></div><div class="cline"><span class="msg" aria-live="polite"></span><span class="pos"></span></div>
+      <div class="stagebox"><div class="ringcard">${RING}<div id="slot"></div></div></div><div class="keys"></div></section>` : `<div id="list">${items.map(listItem).join("")}</div>`}`;
+  $("#out").textContent = box === "gcur" ? GRAMMAR_HELP : mode === "card" ? HELP : LIST_HELP;
+  $("#top").hidden = mode === "card";
+  $("#finish").textContent = "Finish & save";
+  armed = 0;
+  if (mode === "card") renderCard(); else refreshList();
+  const it = D().items[D().i];
+  if (speakFirst && mode === "card" && started && it && !it.r) say(wordClip(BY[it.k]));
+  if (mode === "card") warmCards();
+  speakFirst = false;
+}
+function listItem(x) {
+  const mk = S.cur.marks[x.idx];
+  const checks = `<div class="checks"><input type="checkbox" ${mk ? "checked" : ""} aria-label="know ${x.n}"><input type="checkbox" class="mast" ${mk === 2 ? "checked" : ""} aria-label="mastered ${x.n}" title="Fully mastered"><span class="mlabel">master</span></div>`;
+  const word = `<span class="word" ${ZH}>${esc(x.w)}</span><button class="say" title="Listen">${SPK}</button><span class="pron">${esc(x.p)}</span>`;
+  const ex = `<div class="ex"><span ${ZH}>${exHtml(x)}</span> <button class="say" title="Listen">${SPK}</button></div>${pyHtml(x)}<div class="ej" lang="ja">${esc(x.ej)}</div>`;
+  return x.r ? `
+  <div class="item recall${shownAll ? " open" : ""}" data-i="${x.idx}">${checks}
+    <div>
+      <div class="head"><span class="num">${x.n}</span><span class="jaen">JA → ZH</span><span class="ja" lang="ja">${esc(x.m)}</span>
+        <span class="mean${shownAll ? "" : " hidden"}"><span ${ZH}>${esc(x.w)}</span></span></div>
+      <div class="q">${covered(x)}</div>
+      <div class="ans2"><div class="head">${word}</div>${ex}</div>${noteHtml(x)}${relHtml(x)}
+    </div>
+  </div>` : `
+  <div class="item${shownAll ? " open" : ""}" data-i="${x.idx}">${checks}
+    <div>
+      <div class="head"><span class="num">${x.n}</span>${word}
+        <span class="mean${shownAll ? "" : " hidden"}"><span lang="ja">${esc(x.m)}</span></span></div>
+      ${ex}${noteHtml(x)}${relHtml(x)}
+    </div>
+  </div>`;
+}
+function refreshList() {
+  document.querySelectorAll("#list .item").forEach(d => {
+    const mk = S.cur.marks[+d.dataset.i];
+    d.classList.toggle("on", mk > 0); d.classList.toggle("mon", mk === 2);
+  });
+  const c = $("#count");
+  if (c) c.innerHTML = tally();
+}
+// a long drill is cut into sets, so there is always an end in sight
+const setSize = N => (N >= 60 ? 20 : N >= 20 ? 10 : N);
+function ticksHtml(marks, at) {
+  const N = marks.length, z = setSize(N);
+  let h = "";
+  for (let s = 0; s < N; s += z) {
+    const part = marks.slice(s, s + z);
+    h += `<span style="flex-grow:${part.length}">${part.map((k, j) => `<i class="${s + j === at ? "at" : k !== null && (k || s + j < at) ? "m" + k : ""}"></i>`).join("")}</span>`;
+  }
+  return `<div class="ticks" aria-hidden="true">${h}</div>`;
+}
+const WHY = {due: "review", again: "seen before", "new": "new", practice: "practice"};
+function cardHtml(x) {
+  const st = R(x.k)[0], why = `<span>${WHY[x.y] || ""}${st >= 1 && st <= 4 ? `, stage ${st} of 4` : st === 5 ? ", mastered" : ""}</span>`;
+  const word = `<div class="cword${wsize(x.w)}" data-act="word" ${ZH}>${esc(x.w)}${SPK}</div><div class="cpron">${esc(x.p)}</div>`;
+  if (x.g) return `<div class="cmeta">${why}<span class="jaen">EN → ZH</span></div><div class="cen">${esc(x.en)}</div>${st < 2 ? patHtml(x.g) : ""}
+      <div class="ans"><div class="in">${word}<div class="cej" lang="ja">${esc(x.m)}</div>${st < 2 ? "" : patHtml(x.g)}<div class="cnote" lang="ja">${esc(x.g.note)}</div></div>
+      <div class="sheet" data-act="show">Say it in Chinese, then look <kbd>Space</kbd></div></div>`;
+  const meta = `<div class="cmeta"><span class="lv">${lvName(x.lv)}</span>${why}${x.r ? '<span class="jaen">JA → ZH</span>' : ""}</div>`;
+  const ex = `<div class="cex" data-act="ex" ${ZH}>${spkEnd(exHtml(x))}</div>`, tr = `${pyHtml(x)}<div class="cej" lang="ja">${esc(x.ej)}</div>`;
+  return x.r ? `${meta}<div class="cja" lang="ja">${esc(x.m)}</div>${covered(x)}
+      <div class="ans"><div class="in">${word}${ex}${tr}${noteHtml(x)}${relHtml(x)}</div><div class="sheet" data-act="show">Say the Chinese word, then look <kbd>Space</kbd></div></div>`
+    : `${meta}${word}${ex}
+      <div class="ans"><div class="in"><div class="cmean" lang="ja">${esc(x.m)}</div>${tr}${noteHtml(x)}${relHtml(x)}</div><div class="sheet" data-act="show">Show the meaning <kbd>Space</kbd></div></div>`;
+}
+const patHtml = g => `<div class="cpat"><small>Pattern</small><span ${ZH}>${esc(g.zh)}</span><i>${esc(g.py)}</i></div>`;
+function turnOver(old, slot, turn) {   // the old card turns over on the ring
+  if (CALM.matches || !speed("turnMs")) return;
+  old.classList.remove("back");
+  old.classList.add("ghost");
+  if (turn !== "next") old.classList.add("g" + turn);
+  old.querySelectorAll("[data-act]").forEach(b => b.removeAttribute("data-act"));
+  old.addEventListener("animationend", ev => { if (ev.target === old) old.remove(); });
+  slot.appendChild(old);
+}
+function renderCard(turn) {   // turn: 0 / 1 / 2 = the old card leaves with this mark · "next" · "back"
+  const cur = D(), N = cur.items.length, slot = $("#slot"), gram = box === "gcur";
+  if (!slot) return;
+  const z = setSize(N), at = Math.min(cur.i, N), sets = Math.ceil(N / z);
+  $("#count").innerHTML = tally();
+  $("#ticks").innerHTML = ticksHtml(cur.marks, started ? at : -1);
+  $("#card .pos").textContent = at >= N ? "All cards done" : sets > 1 ? `Card ${at + 1} of ${N}, set ${Math.floor(at / z) + 1} of ${sets}` : `Card ${at + 1} of ${N}`;
+  const old = slot.querySelector(".wcard:not(.ghost)");
+  let body, keys = "", mk = 0;
+  if (!started) {
+    const again = cur.i > 0 && cur.i < N;
+    body = `<div class="say1"><div class="bigt">${again ? "Continue from card " + (cur.i + 1) : `${N} ${gram ? "sentence" : "word"}${N !== 1 ? "s" : ""}`}</div>
+      <p>${gram ? "Say the sentence aloud in Chinese, then slide the red sheet away to hear it." : "The word is read aloud on each card. Say the meaning to yourself, then slide the red sheet away."}</p></div>
+      <div class="say1 legendk"><kbd>Space</kbd><span>show the answer</span><kbd>J</kbd><span>don't know</span><kbd>K</kbd><span>know</span><kbd>L</kbd><span>master</span><kbd>Enter</kbd><span>${gram ? "hear the sentence" : "hear the word, <kbd>H</kbd> the example"}</span></div>`;
+    keys = `<button class="primary" data-act="go">Start <kbd>Space</kbd></button>`;
+  } else if (at >= N) {
+    const nSkip = N - nKnow() - nMast() - nNo();
+    body =`<div class="say1"><div class="bigt">That was the last card</div>
+      <dl><div><dt>Know</dt><dd>${nKnow()}</dd></div><div><dt>Master</dt><dd>${nMast()}</dd></div><div><dt>Don't know</dt><dd>${nNo()}</dd></div>${nSkip ? `<div><dt>No answer</dt><dd>${nSkip}</dd></div>` : ""}</dl></div>`;
+    keys = `<button data-act="back" title="Back">◀ <kbd>←</kbd></button><button class="primary" data-act="save">Save results <kbd>Enter</kbd></button>`;
+  } else {
+    mk = cur.marks[cur.i];
+    body = cardHtml(dItems()[cur.i]);
+    keys = `<button data-act="back" title="Back">◀ <kbd>←</kbd></button>
+      <button data-act="no">Don't know <kbd>J</kbd></button>
+      <button class="k-know${mk === 1 ? " on" : ""}" data-act="know">Know <kbd>K</kbd></button>
+      <button class="k-mast${mk === 2 ? " on" : ""}" data-act="master">Master <kbd>L</kbd></button>`;
+  }
+  slot.innerHTML = `<div class="wcard${gram ? " gcard" : ""}${opened ? " open" : ""}${turn === "back" ? " back" : ""}" style="--stack:${stack(N - at - 1)}">${body}</div>`;
+  if (old && turn !== undefined && turn !== "back") turnOver(old, slot, turn);
+  $("#card .keys").innerHTML = keys;
+}
+function note(msg, ms) {
+  const n = $("#card .msg");
+  if (!n) return;
+  n.textContent = msg;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { n.textContent = ""; }, ms || 1800);
+}
+function goCard(i, turn) {
+  const cur = D(), N = cur.items.length;
+  cur.i = Math.max(0, Math.min(N, i));
+  opened = false;
+  save();
+  renderCard(turn);
+  window.scrollTo({top: 0});
+  if (cur.i < N && !cur.items[cur.i].r) say(wordClip(BY[cur.items[cur.i].k]));   // JA → EN cards stay silent until the answer is shown
+  warmCards();
+}
+function warmCards() {   // this card and the next one
+  for (const it of D().items.slice(D().i, D().i + 2)) { warm(wordClip(BY[it.k])); warm(exClip(BY[it.k])); }
+}
+function reveal() {
+  const cur = D();
+  if (opened || cur.i >= cur.items.length) return;
+  opened = true;
+  $("#slot .wcard:not(.ghost)").classList.add("open");
+  if (cur.items[cur.i].r) say(wordClip(BY[cur.items[cur.i].k]));
+}
+function cardText(what, fn) {
+  const cur = D();
+  if (cur.i >= cur.items.length) return;
+  const it = cur.items[cur.i], e = BY[it.k];
+  if (it.r && !opened) return note("Show the answer first (Space)");
+  fn((what === "ex" ? exClip : wordClip)(e));
+}
+function mark(kind) {
+  const cur = D(), N = cur.items.length, z = setSize(N);
+  cur.marks[cur.i] = kind;
+  goCard(cur.i + 1, kind);
+  if (cur.i % z === 0 && cur.i < N) {
+    const got = cur.marks.slice(cur.i - z, cur.i).filter(Boolean).length;
+    note(`Set ${cur.i / z} done. You knew ${got} of ${z}.`, 4000);
+  }
+}
+function finishDrill() {
+  started = false;
+  if (box === "gcur") { commitGrammar(); showLast = true; go("grammar"); } else { commit(); fresh = true; go("report"); }
+  if (sync.config()) syncSoon(0);
+}
+function act(a) {
+  const cur = D(), N = cur.items.length;
+  if (a === "go") { started = true; return goCard(cur.i); }
+  if (a === "save") return finishDrill();
+  if (a === "back") return goCard(cur.i - 1, cur.i > 0 ? "back" : undefined);
+  if (a === "next") return goCard(cur.i + 1, "next");
+  if (cur.i >= N) return;
+  if (a === "show") return reveal();
+  if (a === "no") return opened ? mark(0) : reveal();   // show the answer first, then move on
+  if (a === "know") return mark(1);
+  if (a === "master") return mark(2);
+  if (a === "word" || a === "ex") return cardText(a, say);
+  if (a === "cpword" || a === "cpex") return cardText(a === "cpex" ? "ex" : "word", async ([t]) => note((await copy(t)) ? "Copied: " + t : "Copy failed"));
+}
+$("#finish").addEventListener("click", ev => {
+  ev.currentTarget.blur();
+  if (!drilling() || !D()) return;
+  const left = D().items.length - D().i;
+  if (!listMode() && left > 0 && Date.now() - armed > 4000) {
+    armed = Date.now();
+    $("#finish").textContent = `${left} card${left !== 1 ? "s" : ""} left — press again to save`;
+    setTimeout(() => { if (drilling()) $("#finish").textContent = "Finish & save"; }, 4000);
+    return;
+  }
+  finishDrill();
+});
+$("#top").addEventListener("click", () => window.scrollTo({top: 0, behavior: "smooth"}));
+
+// ====================================================================================================
+// Report
+// ====================================================================================================
+let fresh = false;   // true right after a drill: the number counts up and the map lights up once
+function renderReport() {
+  const L = S.last, T = today(), st = stats(), goal = S.set.goal || 180, play = fresh && showPlays();
+  const rows = L.rows;
+  const got = rows.filter(r => r[1] === 1), mas = rows.filter(r => r[1] === 2), not = rows.filter(r => !r[1]);
+  const v1 = isCount(L.v) ? L.v : st.v, v0 = isCount(L.v0) ? L.v0 : v1, up = v1 - v0;
+  const move = r => (!r[3] ? "" : r[2] === 5 ? (r[3] === 5 ? "still mastered" : `mastered → stage ${r[3]}`) : r[3] === 5 ? "mastered"
+    : r[2] === r[3] ? `stage ${r[3]}` : r[2] >= 1 ? `stage ${r[2]} → ${r[3]}` : "new");
+  const idx = rs => (rs.length ? `<div class="idx">${rs.map(r => `<button data-k="${esc(r[0])}"><b ${ZH}>${esc(BY[r[0]].w)}</b><em>${esc(BY[r[0]].p)}</em><span lang="ja">${esc(BY[r[0]].m)}</span><small>${move(r)}</small></button>`).join("")}</div>` : `<p class="sub">None this time.</p>`);
+  // today so far, and what the goal asks of today
+  const isToday = L.date === T, before = S.log.filter(x => x[0] < L.date).pop(), base = !isToday ? v0 : before ? before[1] : 0;
+  const share = isToday && before && hasGoal() && base < S.set.target ? Math.max(1, Math.ceil((S.set.target - base) / (dayDiff(T, S.set.targetDate) + 1))) : 0;
+  const g0 = v0 - base, g1 = v1 - base, rest = share - g1, sgn = x => (x < 0 ? "−" : "+") + num(Math.abs(x));
+  const more = g1 > 0 && rest > 0 ? Math.max(5, Math.ceil(rest * st.seenToday / g1 / 5) * 5) : 0;
+  const say = !share ? "" : rest > 0 ? `<b>${num(rest)} more</b> to reach today's share of your goal.${more && more <= 500 ? ` That is about ${more} more cards like these.` : ""}`
+    : `Today's share of your goal is done${rest < 0 ? `, with <b>${num(-rest)} extra</b>` : ""}.`;
+  const s0 = share ? goalStatus(v0, T) : null, s1 = share ? goalStatus(v1, T) : null, back = !!(s0 && s1 && !s0.ok && s1.ok);
+  const sooner = s0 && s1 && s0.when && s1.when ? dayDiff(s1.when, s0.when) : 0;
+  const reached = S.set.target > 0 && v0 < S.set.target && v1 >= S.set.target ? "Goal reached" : levelInfo(v1).i > levelInfo(v0).i ? `${TIERS[levelInfo(v1).i - 1].name} reached` : "";
+  const shareDone = share > 0 && g0 < share && g1 >= share;
+  const top = Math.max(share, g1, 1) * (g1 > share ? 1.04 : 1), pc = x => Math.max(0, Math.min(100, x / top * 100)).toFixed(2) + "%";
+  const first = S.log[0], [sinceT, sinceS] = first && first[0] < T ? [`${sgn(st.v - first[1])} words since ${fmtDate(first[0])}`, `You started at <b>${num(first[1])}</b> and you know <b>${num(st.v)}</b> now.`] : ["Vocabulary over time", ""];
+  $("#view").innerHTML = `
+    ${L.celebrate ? `<div class="cele">Daily goal reached: ${num(L.seen)} words seen today. Great work.</div>` : ""}
+    <div class="lead rlead${play ? " wait" : ""}">
+      <section class="peak">
+        <div class="phead"><div class="count" id="cnt"></div>
+          <div><p class="size">words you know, working on <b id="lvn"></b></p>
+          <p class="sub nums">${up > 0 ? `<i class="st k-h"></i><b>${sgn(up)}</b> in this drill. ` : ""}<span id="tonext"></span></p></div></div>
+        <div class="pbox">${pyramidHtml(v0, 0)}${reached ? `<div class="seal later">${reached}</div>` : ""}</div>
+      </section>
+      <section class="today nums">
+        <div class="tnum"><b id="tcnt"></b><span>words ${isToday ? "today" : `in the drill on ${fmtDay(L.date)}`}</span>${shareDone ? '<div class="seal small later">Done for today</div>' : ""}</div>
+        ${share ? `<div class="share"><div class="bar"><i class="k-l" style="width:${pc(g0)}"></i><i class="k-h" id="sbar"></i></div>
+          <div class="mark" style="left:${pc(share)}"><span>today's share: ${num(share)}</span></div></div>
+          <p class="tsay later">${say}</p>${s1 ? `<div class="later">${paceHtml(s1, back)}${sooner > 0 ? `<p class="closer">This drill brought your goal <b>${spell(sooner)} closer</b>.</p>` : ""}</div>` : ""}` : ""}
+        ${rows.length ? ticksHtml(rows.map(r => r[1]), Infinity) : ""}
+        <div class="figs">
+          <div><div class="val">${got.length}</div><div class="sub"><i class="st k-l"></i>know</div></div>
+          <div><div class="val">${mas.length}</div><div class="sub"><i class="st k-m"></i>master</div></div>
+          <div><div class="val">${not.length}</div><div class="sub"><i class="st k-s"></i>not yet</div></div>
+        </div>
+        <div class="sub seenline"><b>${num(st.seenToday)}</b> of ${goal} seen today</div>
+        <div class="sub backlog">${backlogHtml(T)}</div>
+        <div class="acts"><button class="primary big" data-act="start">Next drill, ${S.set.n} words</button><button class="big" data-act="home">Home</button>
+          ${got.length + mas.length && showPlays() ? '<button class="plain" data-act="replay">Replay</button>' : ""}</div>
+      </section>
+    </div>
+    <section class="block"><h2>Where these words sit among all ${num(st.total)}</h2>${mapHtml(st, "Learned in this drill")}</section>
+    ${not.length ? `<section class="block"><h2>Not yet: ${not.length} word${not.length !== 1 ? "s" : ""} that will come back</h2>${idx(not)}</section>` : ""}
+    ${mas.length ? `<section class="block"><h2>Mastered: ${mas.length}</h2>${idx(mas)}</section>` : ""}
+    <section class="block"><h2>Learned: ${got.length}</h2>${idx(got)}</section>
+    <section class="block"><div class="chead"><div><h2>${sinceT}</h2>${sinceS ? `<p class="sub nums">${sinceS}</p>` : ""}</div>
+      <div class="switch" id="ranges" role="group" aria-label="Period">${rangeButtons()}</div></div>
+      <div class="chart" id="growth"></div></section>`;
+  const show = v => {   // everything that moves with the vocabulary size
+    const li = levelInfo(v);
+    $("#cnt").textContent = num(v); $("#lvn").textContent = li.name; $("#tcnt").textContent = sgn(v - base);
+    $("#hv").textContent = `${num(v)} words · ${li.name}`;
+    $("#tonext").innerHTML = v < li.hi ? `<b>${num(li.hi - v)}</b> more to finish it.` : "";
+    if ($("#sbar")) { $("#sbar").style.left = pc(g0); $("#sbar").style.width = (parseFloat(pc(v - base)) - parseFloat(pc(g0))).toFixed(2) + "%"; }
+    if (v !== v0) { const p = $("#pyr"); p.classList.add("still"); p.innerHTML = tiersHtml(v, Math.max(0, v - v0)); }
+  };
+  startPyramid(v1, T);
+  drawGrowth();
+  if (play) drawIn($("#growth"));
+  startMap(new Set(got.concat(mas).map(r => r[0])), play);
+  const lit = [...document.querySelectorAll(".rlead .ticks i")];
+  const slips = play ? rows.map((r, i) => ({w: BY[r[0]].w, m: r[1], el: lit[i]})).filter(s => s.m) : [];
+  if (!slips.length || up < 0) {
+    fresh = false;
+    $(".rlead").classList.remove("wait");
+    return show(v1);
+  }
+  show(v0);
+  pour(slips, v0, v1, show, (reached ? 2 : 0) + (shareDone ? 1 : 0) + (back ? 1 : 0) + (L.celebrate ? 1 : 0));
+}
+
+function drawIn(el) {   // the chart draws itself when it comes on the screen
+  el.classList.add("hold");
+  new IntersectionObserver((es, ob) => {
+    if (!es.some(x => x.isIntersecting)) return;
+    ob.disconnect(); el.classList.replace("hold", "draw");
+    setTimeout(() => el.classList.remove("draw"), 1800);
+  }, {rootMargin: "0px 0px -120px 0px"}).observe(el);
+}
+
+// ---------- the words of the drill fly into the pyramid one by one; each one lifts the ink a little ----------
+function pour(slips, v0, v1, show, extra) {
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"), n = slips.length, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.id = "fx"; cv.setAttribute("aria-hidden", "true"); $("#view").append(cv);
+  const C = {}; ["--page", "--ink", "--line", "--mast", "--on-mast", "--hot", "--learn", "--seen"].forEach(k => { C[k] = ink(k); });
+  const R1 = (a, b) => a + Math.random() * (b - a), PARTY = ["--hot", "--learn", "--mast", "--hot", "--seen"].map(k => C[k]);
+  const ZHF = getComputedStyle(document.documentElement).getPropertyValue("--f-zh");
+  const slow = {fast: .5, slow: 1.7}[S.set.show] || 1, lead = 750 * Math.min(1, slow), spread = n === 1 ? 0 : Math.min(3200, 300 + n * 60) * slow;
+  slips.forEach((s, i) => { s.t = lead + (n === 1 ? 0 : spread * i / (n - 1)); s.f = R1(850, 1100) * slow; s.r = R1(-.5, .5); s.jy = R1(-.34, .34); s.lift = R1(50, n > 60 ? 330 : 210); if (s.el) s.el.classList.add("dim"); });
+  const bits = [];
+  const bit = (x, y, vx, vy, size, life, c) => bits.push({x, y, vx, vy, size, life, age: 0, c, r: R1(0, 6), w: R1(-7, 7)});
+  let W = 0, H = 0, t0 = 0, was = 0, down = 0, shown = 0, drawn = -1, level = levelInfo(v0).i, party = 0;
+  const edge = v => {   // where the ink ends now, in the tier that is filling
+    const tier = $("#pyr .now"), b = tier.getBoundingClientRect(), t = TIERS[levelInfo(v).i], d = parseFloat(tier.style.getPropertyValue("--d")) / 100;
+    const f = tierPart(t, v);
+    return {x: b.left + b.width * (d + f * (1 - 2 * d) + f) / 2, y: b.top + b.height / 2, h: b.height, slope: b.width * (d + f * (1 - 2 * d) - f) / b.height};
+  };
+  const burst = many => {
+    const b = $("#pyr").getBoundingClientRect(), x = b.left + b.width / 2;
+    for (let i = 0; i < many; i++) { const a = R1(-Math.PI * .92, -Math.PI * .08), s = R1(260, 860); bit(x + R1(-.18, .18) * b.width, b.top + 6, Math.cos(a) * s * .8, Math.sin(a) * s, R1(5, 11), R1(1.5, 2.7), PARTY[i % PARTY.length]); }
+  };
+  requestAnimationFrame(function step(now) {
+    if (!cv.isConnected) return;
+    t0 = t0 || now;
+    const t = now - t0;
+    if (t > 300) fresh = false;   // from here on the report counts as seen
+    const dt = Math.min(.05, (now - (was || now)) / 1000);
+    was = now;
+    if (W !== innerWidth || H !== innerHeight) { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const v = v0 + (v1 - v0) * shown, e = edge(v);
+    // word slips in the air
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 17px ${ZHF}`;
+    for (const s of slips) {
+      if (s.done || t < s.t) continue;
+      if (!s.from) {
+        const b = s.el && s.el.getBoundingClientRect(), p = $("#pyr").getBoundingClientRect();
+        s.from = b && b.top > 0 && b.bottom < H ? {x: b.left + b.width / 2, y: b.top + b.height / 2} : {x: p.left + p.width * R1(.1, .9), y: -30};
+        if (s.el) s.el.classList.remove("dim");
+        s.tw = g.measureText(s.w).width + 20;
+      }
+      const p = Math.min(1, (t - s.t) / s.f), q = p * (.45 + .55 * p), ty = e.y + s.jy * e.h, tx = e.x - s.jy * e.h * e.slope;
+      const cx = s.from.x + (tx - s.from.x) * .55, cy = Math.min(s.from.y, e.y) - (s.from.y < 0 ? -80 : s.lift);
+      const x = (1 - q) * (1 - q) * s.from.x + 2 * q * (1 - q) * cx + q * q * tx, y = (1 - q) * (1 - q) * s.from.y + 2 * q * (1 - q) * cy + q * q * ty;
+      if (p >= 1) {
+        s.done = true; down++;
+        for (let i = 0; i < (n > 60 ? 2 : 4); i++) bit(tx, ty, R1(-120, 120), R1(-300, -90), R1(3, 6), R1(.4, .75), C["--hot"]);
+        continue;
+      }
+      const z = p < .16 ? .35 + p / .16 * .65 : p > .72 ? 1 - (p - .72) / .28 * .6 : 1;
+      g.save(); g.translate(x, y); g.rotate(s.r * (1 - q)); g.scale(z, z);
+      g.globalAlpha = .16; g.fillStyle = "#000"; g.fillRect(-s.tw / 2 + 2, -12, s.tw, 28);
+      g.globalAlpha = 1; g.fillStyle = s.m === 2 ? C["--mast"] : C["--page"]; g.fillRect(-s.tw / 2, -14, s.tw, 28);
+      g.strokeStyle = s.m === 2 ? C["--mast"] : C["--line"]; g.lineWidth = 1; g.strokeRect(-s.tw / 2 + .5, -13.5, s.tw - 1, 27);
+      g.fillStyle = s.m === 2 ? C["--on-mast"] : C["--ink"]; g.fillText(s.w, 0, 1); g.restore();
+    }
+    // the ink follows the words that have landed
+    shown = down === n && 1 - shown < .004 ? 1 : shown + (down / n - shown) * (1 - Math.exp(-dt / .11));
+    if (Math.abs(shown - drawn) * Math.max(1, v1 - v0) > .04 || (shown === 1 && drawn !== 1)) { drawn = shown; show(v0 + (v1 - v0) * shown); }
+    const lv = levelInfo(v0 + (v1 - v0) * shown).i;
+    if (lv > level) { level = lv; burst(90); }
+    if (shown === 1 && !party) { party = t; $(".rlead").classList.remove("wait"); burst(60 + extra * 60); }
+    // squares: ink drops and confetti
+    for (let i = bits.length - 1; i >= 0; i--) {
+      const b = bits[i];
+      b.age += dt; if (b.age > b.life) { bits.splice(i, 1); continue; }
+      b.vy += 900 * dt; b.vx *= 1 - .9 * dt; if (b.vy > 330) b.vy = 330; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.w * dt;
+      g.save(); g.globalAlpha = Math.min(1, (b.life - b.age) * 3); g.translate(b.x, b.y); g.rotate(b.r); g.scale(1, Math.abs(Math.cos(b.r * 1.7)) * .7 + .3); g.fillStyle = b.c; g.fillRect(-b.size / 2, -b.size / 2, b.size, b.size); g.restore();
+    }
+    if (party && !bits.length) return cv.remove();
+    requestAnimationFrame(step);
+  });
+}
+
+// ====================================================================================================
+// Words — every word with its status
+// ====================================================================================================
+const WF = {q: "", st: "all", lv: "all", cat: "all", kind: "all", sort: "level"};
+const ROW = () => (innerWidth <= 720 ? 60 : 52);
+let rows = [];
+const ST_NAMES = [["all", "All"], ["new", "Not yet"], ["seen", "Seen"], ["learning", "Learning"], ["due", "Due"], ["mastered", "Mastered"], ["known", "Known"]];
+const opts = (list, cur) => list.map(o => `<option value="${o[0]}"${cur === o[0] ? " selected" : ""}>${o[1]}</option>`).join("");
+function renderWords() {
+  $("#view").innerHTML = `
+    <div class="wtools"><input type="search" id="wq" placeholder="Search 汉字, pinyin or 日本語" aria-label="Search Chinese characters, pinyin or Japanese" value="${esc(WF.q)}">
+      <select id="wkind" aria-label="Kind">${opts([["all", "All words"], ["note", "Not as in Japanese"]], WF.kind)}</select>
+      <select id="wcat" aria-label="Part of speech">${opts([["all", "All parts of speech"], ["noun", "Nouns"], ["verb", "Verbs"], ["other", "Others"]], WF.cat)}</select>
+      <select id="wsort" aria-label="Sort">${opts([["level", "Sort: level"], ["az", "Sort: pinyin"], ["review", "Sort: next review"], ["last", "Sort: last seen"], ["seen", "Sort: most seen"]], WF.sort)}</select>
+      <button id="whide">${S.set.hide ? "Show meanings" : "Hide meanings"}</button></div>
+    <div class="tabs" id="wst"></div>
+    <div class="wpage"><div><div class="guide"><b id="g1" ${ZH}></b><span id="wcount"></span><b id="g2" ${ZH}></b></div><div id="wl"></div></div><div id="wlvl" role="group" aria-label="Level"></div></div>`;
+  filterWords();
+}
+const flat = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s'’]/g, "").replace(/v/g, "u");   // pinyin without tones and spaces; ü = v = u
+const toned = s => s.toLowerCase().normalize("NFC").replace(/[\s'’]/g, "");
+WORDS.forEach(e => { e.fp = flat(e.p); e.tp = toned(e.p); });
+function found(e, q) {
+  const n = q.normalize("NFD"), latin = /^[a-z\s'’\u0300-\u036f]+$/.test(n);
+  if (latin && /[\u0300\u0301\u0304\u030c]/.test(n)) return e.tp.includes(toned(q));   // written with tone marks: they must match
+  return e.w.includes(q) || e.m.toLowerCase().includes(q) || (latin && e.fp.includes(flat(q)));
+}
+function filterWords() {
+  const T = today(), qq = WF.q.trim().toLowerCase();
+  const base = WORDS.filter(e => {
+    if (WF.lv !== "all" && e.lv !== WF.lv) return false;
+    if (WF.cat !== "all" && e.c !== WF.cat) return false;
+    if (WF.kind === "note" && !e.note) return false;
+    if (qq && !found(e, qq)) return false;
+    return true;
+  });
+  const wordDue = e => isDue(R(e.k), T), py = (a, b) => cmp(a.fp, b.fp) || cmp(a.tp, b.tp) || a.i - b.i;
+  const cnt = {all: base.length, due: 0};
+  base.forEach(e => { const s = status(e); cnt[s] = (cnt[s] || 0) + 1; if (wordDue(e)) cnt.due++; });
+  rows = WF.st === "all" ? base : base.filter(e => (WF.st === "due" ? wordDue(e) : status(e) === WF.st));
+  const rev = e => dueDay(R(e.k)) || "9999";
+  const sorts = {
+    level: (a, b) => lvIdx(a) - lvIdx(b) || a.i - b.i,
+    az: py,
+    review: (a, b) => cmp(rev(a), rev(b)) || py(a, b),
+    last: (a, b) => cmp(R(b.k)[3] || "", R(a.k)[3] || "") || py(a, b),
+    seen: (a, b) => R(b.k)[2] - R(a.k)[2] || py(a, b),
+  };
+  rows.sort(sorts[WF.sort]);
+  $("#wst").innerHTML = ST_NAMES.map(([k, n]) => `<button class="${WF.st === k ? "on" : ""}" aria-pressed="${WF.st === k}" data-st="${k}">${n}<small>${num(cnt[k] || 0)}</small></button>`).join("");
+  $("#wlvl").innerHTML = [["all", "All"]].concat(HAVE.map(l => [l, l])).map(([k, n]) => `<button class="${WF.lv === k ? "on" : ""}" aria-pressed="${WF.lv === k}" data-lvl="${k}"${k === "all" ? "" : ` aria-label="HSK ${k}" title="HSK ${k}"`}>${n}</button>`).join("");
+  $("#wcount").textContent = `${num(rows.length)} word${rows.length !== 1 ? "s" : ""}`;
+  $("#wl").style.height = rows.length * ROW() + "px";
+  paintWords();
+}
+function paintWords() {
+  const el = $("#wl");
+  if (!el) return;
+  const H = ROW(), top = el.getBoundingClientRect().top, T = today(), head = $(".guide").getBoundingClientRect().bottom;
+  const a = Math.max(0, Math.floor(-top / H) - 8), b = Math.min(rows.length, Math.ceil((innerHeight - top) / H) + 8);
+  let html = "";
+  for (let i = a; i < b; i++) {
+    const e = rows[i], r = R(e.k), s = status(e);
+    let stt = "—";
+    if (s === "learning") {
+      const dd = dueDay(r);
+      stt =`<span class="dots">${"<i></i>".repeat(r[0])}${'<i class="o"></i>'.repeat(4 - r[0])}</span><small class="${dd && dd <= T ? "due" : ""}">${dd && dd <= T ? "due" : dd ? fmtDay(dd) : ""}</small>`;
+    } else if (s === "mastered") stt = `<i class="st k-m"></i>Mastered${isDue(r, T) ? '<small class="due">due</small>' : ""}`;
+    else if (s === "known") stt = `Known`;
+    else if (s === "seen") stt = `Seen ${r[2]}×`;
+    html += `<div class="wrow" style="top:${i * H}px" data-k="${esc(e.k)}"><span class="wlv">${e.lv}</span><span class="ww"><span ${ZH}>${esc(e.w)}</span><i>${esc(e.p)}</i></span>` +
+      `<span class="wm${S.set.hide ? " hid" : ""}" lang="ja">${esc(e.m)}</span><span class="wst">${stt}</span></div>`;
+  }
+  el.innerHTML = html;
+  // guide words: the first and the last word on this page, as at the top of a dictionary page
+  const g = [Math.max(0, Math.floor((head - top + H / 2) / H)), Math.min(rows.length - 1, Math.floor((innerHeight - top - H / 2) / H))];
+  $("#g1").textContent = rows.length ? rows[Math.min(g[0], rows.length - 1)].w : "";
+  $("#g2").textContent = rows.length ? rows[Math.max(0, g[1])].w : "";
+}
+window.addEventListener("scroll", () => { if (route === "words") paintWords(); }, {passive: true});
+const POS = [["数量", "quantity"], ["前缀", "prefix"], ["后缀", "suffix"], ["名", "noun"], ["动", "verb"], ["形", "adjective"], ["副", "adverb"], ["代", "pronoun"], ["量", "measure word"], ["数", "number"], ["助", "particle"], ["连", "conjunction"], ["介", "preposition"], ["叹", "interjection"]];
+const posText = e => POS.reduce((s, [zh, en]) => s.replaceAll(zh, en), e.pos).replaceAll("、（", ", (").replaceAll("、", ", ").replaceAll("（", "(").replaceAll("）", ")") || "set phrase";
+function openWord(k) {
+  const e = BY[k], r = R(k), s = status(e), T = today(), d = $("#dlg");
+  const dd = dueDay(r);
+  untip();
+  d.innerHTML = `<div class="cmeta"><span class="lv">${lvName(e.lv)}</span><span>${posText(e)}</span></div>
+    <div class="cword${wsize(e.w)}" data-say="word" data-k="${esc(k)}" ${ZH}>${esc(e.w)}${SPK}</div><div class="cpron">${esc(e.p)}</div>
+    <div class="cmean" lang="ja">${esc(e.m)}</div>${noteHtml(e)}
+    <div class="cex" data-say="ex" data-k="${esc(k)}" ${ZH}>${spkEnd(exHtml(e))}</div>${pyHtml(e)}<div class="cej" lang="ja">${esc(e.ej)}</div>${relHtml(e)}
+    <div class="facts">
+      <div><span>Status</span><b>${statusText(e)}</b></div>
+      ${r[1] ? `<div><span>${r[4] === "f" ? "Forgotten" : s === "learning" ? "Last learned" : r[4] === "c1" || r[4] === "c2" ? "Last checked" : "Since"}</span><b>${fmtDate(r[1])}</b></div>` : ""}
+      ${dd ? `<div><span>${r[0] === 5 ? "Next check" : "Next review"}</span><b>${dd <= T ? "due now" : fmtDate(dd)}${r[0] >= RECALL_STAGE ? ", from Japanese" : ""}</b></div>` : ""}
+      <div><span>Shown</span><b>${r[2]} time${r[2] !== 1 ? "s" : ""}${r[3] ? ", last " + fmtDate(r[3]) : ""}</b></div>
+    </div>
+    <div class="acts">${r[0] === 5 ? "" : `<button data-set="5" data-k="${esc(k)}">Mark as mastered</button>`}
+      ${r[0] ? `<button data-set="0" data-k="${esc(k)}">Back to not learned</button>` : ""}
+      <button class="primary" data-set="close" autofocus style="margin-left:auto">Close</button></div>`;
+  if (d.open) return;
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+}
+$("#dlg").addEventListener("click", ev => {
+  const d = $("#dlg"), t = ev.target;
+  if (t === d) return d.close();
+  const rel = t.closest("[data-rel]");
+  if (rel) {   // a similar or opposite word: turn to its entry if this book has it, and read it aloud
+    const x = Object.assign({}, rel.dataset);
+    if (BY[x.k]) openWord(x.k);
+    return say(relClip(x));
+  }
+  const prac = t.closest("[data-prac]");
+  if (prac) return practisePat(prac);
+  const sy = t.closest("[data-say]");
+  if (sy) return say((sy.dataset.say === "ex" ? exClip : wordClip)(BY[sy.dataset.k]));
+  const b = t.closest("[data-set]");
+  if (!b) return;
+  if (b.dataset.set !== "close") {
+    const r = M(b.dataset.k);
+    if (b.dataset.set === "5") { r[0] = 5; r[1] = today(); r[4] = ""; }
+    else { r[0] = 0; r[1] = ""; r[4] = ""; }
+    logV(); save(true);
+    toast(b.dataset.set === "5" ? "Marked as mastered." : "Back to not learned.");
+    headline();
+    if (route === "words") filterWords();
+    if (route === "home") { const y = scrollY; renderHome(); window.scrollTo(0, y); }
+    if (route === "report") drawMap();
+  }
+  d.close();
+});
+
+// ====================================================================================================
+// Grammar — English expressions I use every day, and how to say them in Chinese
+// ====================================================================================================
+const GSIZES = [5, 10, 15, 20, 30];
+let showLast = false;   // true right after a grammar drill: its result stands at the top of the page
+function renderGrammar() {
+  const T = today(), can = GRAM.filter(e => R(e.k)[0]).length, due = GRAM.filter(e => isDue(R(e.k), T)).length, mas = GRAM.filter(e => R(e.k)[0] === 5).length;
+  const L = showLast ? S.glast : null, no = L ? L.rows.filter(r => !r[1]) : [], yes = L ? L.rows.filter(r => r[1]) : [];
+  const idx = rs => `<div class="idx">${rs.map(r => `<button data-k="${esc(r[0])}"><b ${ZH}>${esc(BY[r[0]].w)}</b><span>${esc(BY[r[0]].en)}</span></button>`).join("")}</div>`;
+  $("#view").innerHTML = `
+  <div class="lead glead">
+    <section class="phead"><div class="count">${num(can)}</div>
+      <div><p class="size">of ${num(GRAM.length)} sentences you can say in Chinese</p>
+        <p class="sub nums"><b>${num(due)}</b> due for review, <b>${num(mas)}</b> mastered</p></div></section>
+    <div class="ringcard">${RING}<div class="wcard" id="startcard"></div></div>
+  </div>
+  ${L ? `<section class="block glast"><h2>This drill: ${yes.length} of ${L.rows.length} said right</h2>
+    ${no.length ? `<p class="sub">Not yet. These come back in the next drills:</p>${idx(no)}` : ""}${yes.length ? `<p class="sub"${no.length ? ' style="margin-top:14px"' : ""}>Said right:</p>${idx(yes)}` : ""}</section>` : ""}
+  ${DATA.grammar.map((ch, c) => `<section class="gch"><h2>${esc(ch.name)}</h2>${PATS.filter(p => p.ch === c).map(p => `
+    <button class="gp" data-pat="${esc(p.id)}"><b>${esc(p.en)}</b><span ${ZH}>${esc(p.zh)}</span><i class="gsq" aria-label="${p.s.filter(e => R(e.k)[0]).length} of ${p.s.length} learned">${p.s.map(e => `<i class="${INK[status(e)]}"></i>`).join("")}</i></button>`).join("")}</section>`).join("")}`;
+  renderGStart();
+}
+function renderGStart() {
+  const el = $("#startcard");
+  if (!el) return;
+  el.classList.toggle("going", !!S.gcur);
+  if (S.gcur) {
+    const N = S.gcur.items.length;
+    el.style.setProperty("--stack", stack(N - S.gcur.i));
+    el.innerHTML = `<h3>Drill in progress</h3><div class="bigt">Card ${Math.min(S.gcur.i + 1, N)} of ${N}</div>
+      <p class="sub">${S.gcur.marks.filter(Boolean).length} marked so far${S.gcur.date !== today() ? `, started ${fmtDay(S.gcur.date)}` : ""}</p>
+      <button class="primary big" data-act="continue">Continue <kbd>Enter</kbd></button>
+      <button class="plain" data-act="finish-now">Finish &amp; save now</button>`;
+    return;
+  }
+  const n = S.set.gn, seq = pickGrammar(n), fresh = seq.filter(x => x.why === "new").length, rev = seq.length - fresh;
+  el.style.setProperty("--stack", stack(seq.length));
+  el.innerHTML = `<h3>How many sentences?</h3>
+    <div class="sizes">${GSIZES.map(x => `<button class="chip${x === n ? " on" : ""}" aria-pressed="${x === n}" data-act="gsize" data-n="${x}">${x}</button>`).join("")}</div>
+    <p class="sub nums">${seq.length ? `<b>${rev}</b> review${rev !== 1 ? "s" : ""} and <b>${fresh}</b> new. You see the English and say the Chinese.` : "No more sentences for today. Come back tomorrow, or practise one expression from the list."}</p>
+    <button class="primary big" data-act="gstart"${seq.length ? "" : " disabled"}>Start ${seq.length} sentence${seq.length !== 1 ? "s" : ""} <kbd>Enter</kbd></button>`;
+}
+function beginGrammar() { if (startGrammar(pickGrammar(S.set.gn))) { showLast = false; resume("gdrill"); } }
+function openPat(id) {
+  const p = PATS.find(x => x.id === id), d = $("#dlg");
+  untip();
+  d.innerHTML = `<div class="cmeta"><span>${esc(DATA.grammar[p.ch].name)}</span></div>
+    <div class="cen" style="margin-top:4px">${esc(p.en)}</div>${patHtml(p)}<div class="cnote" lang="ja">${esc(p.note)}</div>
+    ${p.s.map(e => `<div class="gs" data-say="word" data-k="${esc(e.k)}"><p class="en"><i class="st ${INK[status(e)]}" title="${statusText(e)}"></i>${esc(e.en)}</p>
+      <p class="zh" ${ZH}>${spkEnd(esc(e.w))}</p><p class="py">${esc(e.p)}</p><p class="ja" lang="ja">${esc(e.m)}</p></div>`).join("")}
+    ${S.gcur ? '<p class="sub">A drill is in progress. It will be saved first.</p>' : ""}
+    <div class="acts"><button data-prac="${esc(id)}">Practise these ${p.s.length}</button><button class="primary" data-set="close" autofocus style="margin-left:auto">Close</button></div>`;
+  if (d.open) { d.scrollTop = 0; return; }
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  d.scrollTop = 0;
+}
+function practisePat(btn) {   // all the sentences of one expression, whatever their day is
+  const start = () => { if (S.gcur) commitGrammar(); if (startGrammar(practise(PATS.find(x => x.id === btn.dataset.prac)))) { showLast = false; resume("gdrill"); } };
+  if (S.gcur) twoStep(btn, "prac", start); else start();
+}
+
+// ====================================================================================================
+// Settings
+// ====================================================================================================
+// ---------- sync between devices ----------
+let syncState = "", syncError = "", syncTimer = 0, unsynced = false, syncWarned = false;
+function syncText() {
+  const c = sync.config();
+  if (!c) return "";
+  if (syncState === "error") return syncError;
+  if (syncState === "busy") return "Syncing…";
+  return c.at ? "Synced " + new Date(c.at).toLocaleString("en-US", {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"}) : "Not synced yet.";
+}
+const sync = makeSync({
+  fetch: (u, o) => fetch(u, o), store: localStorage, get: () => S,
+  put(obj) {
+    const at = stable(D());
+    S = adopt(obj);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    applyLook(); headline();
+    if (!drilling() || stable(D()) !== at) render();
+  },
+  note(state, text) {
+    if (state === "busy") unsynced = false;
+    if (state === "error") { unsynced = true; if (!syncWarned) toast("Sync failed: " + text); syncWarned = true; }   // say it once
+    if (state === "ok") syncWarned = false;
+    syncState = state; syncError = text || "";
+    const el = $("#syncnote");
+    if (el) el.textContent = syncText();
+  }
+});
+function syncSoon(ms) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = 0; sync.run(); }, ms);
+}
+// GitHub allows few Gist writes an hour: nothing is sent while a drill is running
+onSave = () => {
+  unsynced = true;
+  clearTimeout(syncTimer); syncTimer = 0;
+  if (sync.config() && !S.cur && !S.gcur) syncSoon(60000);
+};
+document.addEventListener("visibilitychange", () => {
+  if (!sync.config()) return;
+  if (document.visibilityState === "visible") syncSoon(0);
+  else if (unsynced) { save(true); clearTimeout(syncTimer); syncTimer = 0; sync.run(); }
+});
+window.addEventListener("online", () => { if (sync.config()) syncSoon(0); });
+window.addEventListener("storage", ev => {   // another tab saved
+  if (ev.key !== KEY) return;
+  const at = stable(D());
+  S = load();
+  if (!drilling() || stable(D()) !== at) render();
+});
+function syncSection() {
+  const c = sync.config();
+  return `<h2 style="margin-top:36px">Sync between devices</h2>` + (c
+    ? `<div class="sub">This browser keeps the same record as your other devices, through a secret Gist in your GitHub account. It syncs when you open or leave the page and when you finish a drill. Erasing or loading a backup changes it on every device.</div>
+      <div class="sub" style="margin-top:8px" id="syncnote" role="status">${esc(syncText())}</div>
+      <div class="acts"><button data-act="syncnow">Sync now</button><button class="plain" data-act="syncoff">Stop syncing here</button></div>`
+    : `<div class="sub">Keep the same record on your computer and phone. <a href="https://github.com/settings/tokens/new?scopes=gist&description=vocab-zh" target="_blank" rel="noopener">Create a GitHub token</a> with only the <b>gist</b> permission, then paste it here on each device. The token is stored in this browser and can read and change all your Gists.</div>
+      <label><span>GitHub token</span><input type="password" id="synctoken" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
+      <div class="acts"><button data-act="syncon">Start syncing</button></div>`);
+}
+
+function renderSettings() {
+  const st = stats();
+  $("#view").innerHTML = `<div class="set">
+    <section><h2>Study</h2>
+      <label><span>Words per drill</span><input type="number" min="1" max="500" data-set="n" value="${S.set.n}"></label>
+      <label><span>Daily goal<small>words seen per day</small></span><input type="number" min="10" max="2000" step="10" data-set="goal" value="${S.set.goal}"></label>
+      <label><span>Vocabulary goal<small>words to know, up to an HSK level</small></span><select data-set="target" data-num>${goalOpts()}</select></label>
+      <label><span>Goal date</span><input type="date" data-set="targetDate" value="${esc(S.set.targetDate || "")}"></label>
+      <label><span>Appearance</span><select data-set="theme">${opts([["", "Same as the system"], ["light", "Paper"], ["dark", "Night"]], S.set.theme || "")}</select></label>
+    </section>
+    <section class="motion"><h2>Motion</h2>
+      ${CALM.matches ? '<p class="sub">Your system asks for less motion, so cards and results change at once.</p>' : ""}
+      ${slider("sheetMs", "Showing the answer", "the red sheet slides away")}
+      ${slider("turnMs", "Turning the card", "after don't know, know or master")}
+      <div class="try"><div class="ringcard">${RING}<div id="tryslot"></div></div>
+        <div class="acts"><button data-act="try">Try both</button><button class="plain" data-act="speed0">Normal speed</button></div></div>
+      <label><span>Results<small>words flying into the pyramid after a drill</small></span><select data-set="show">${opts(SHOW, S.set.show || "")}</select></label>
+    </section>
+    <section class="rec"><h2>Your record</h2>
+      <div class="sub">Your progress is saved in this browser. Turn on sync below to share it between devices, or save a backup file.</div>
+      <div class="acts"><button data-act="export">Save backup file</button><button data-act="import">Load backup file…</button>
+        <input type="file" id="imp" accept="application/json,.json" hidden></div>
+      <div class="acts"><button class="danger" data-act="reset">Erase all progress</button></div>
+      ${syncSection()}
+      <h2 style="margin-top:36px">About</h2>
+      <div class="sub">${num(st.total)} words, HSK ${HAVE[0]} to ${HAVE[HAVE.length - 1]}, and ${num(GRAM.length)} sentences on the Grammar page. Built ${fmtDate(DATA.built)}.</div>
+      <div class="sub" style="margin-top:8px">Words and levels: the HSK 3.0 syllabus of November 2025, from <a href="https://pypi.org/project/hsk30/" target="_blank" rel="noopener">hsk30</a> (MIT) and <a href="https://github.com/krmanik/HSK-3.0" target="_blank" rel="noopener">HSK-3.0</a> by krmanik (CC BY-SA 4.0). Order by frequency: <a href="https://github.com/drkameleon/complete-hsk-vocabulary" target="_blank" rel="noopener">complete-hsk-vocabulary</a> (MIT). Meanings, notes, example sentences, and similar and opposite words were written by AI for this app, and may contain mistakes.</div>
+      <div class="sub" style="margin-top:8px">Voice: <a href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh" target="_blank" rel="noopener">Kokoro-82M-v1.1-zh</a> (Apache 2.0), a synthetic voice.</div>
+      <div class="sub" style="margin-top:8px">The English app: <a href="https://nightshrine.github.io/vocab-drill/">Vocab Drill</a>. Its record is kept separately.</div>
+    </section></div>`;
+  $("#tryslot").innerHTML = tryCard(tryAt, true);
+}
+// the goal is the word count of a level. A level whose words are not in the book yet cannot be chosen
+const goalOpts = () => `<option value="0">No goal</option>` + TIERS.map((x, i) => `<option value="${x.hi}"${S.set.target === x.hi ? " selected" : ""}${HAVE.includes(LEVELS[i]) ? "" : " disabled"}>${x.name}: ${num(x.hi)} words${HAVE.includes(LEVELS[i]) ? "" : " (not in the book yet)"}</option>`).join("");
+const secs = ms => (ms ? (ms / 1000).toFixed(2) + " s" : "at once");
+function slider(k, name, sub) {
+  return `<label class="spd"><span>${name}<small>${sub}</small></span><span class="rng"><input type="range" min="0" max="1500" step="20" data-set="${k}" value="${speed(k)}" aria-valuetext="${secs(speed(k))}"><small><span>fast</span><output>${secs(speed(k))}</output><span>slow</span></small></span></label>`;
+}
+// the sample card: it moves with the speed you are choosing
+const TRY = [["打开", "開ける、つける"], ["再见", "さようなら"]];
+let tryAt = 0, tryT = 0;
+const tryCard = (i, open) => `<div class="wcard${open ? " open" : ""}" style="--stack:${stack(12)}"><div class="cword" ${ZH}>${TRY[i][0]}</div><div class="ans"><div class="in"><div class="cmean" lang="ja">${TRY[i][1]}</div></div><div class="sheet"></div></div></div>`;
+function tryMotion(what) {   // "sheetMs" = the sheet · "turnMs" = the card · "both" = one after the other
+  const slot = $("#tryslot"), live = f => () => { if (slot.isConnected) f(); };
+  clearTimeout(tryT);
+  const turn = () => {
+    const old = slot.querySelector(".wcard:not(.ghost)");
+    tryAt = 1 - tryAt;
+    slot.innerHTML = tryCard(tryAt, what === "turnMs");
+    turnOver(old, slot, 1);
+  };
+  if (what === "turnMs") { slot.innerHTML = tryCard(tryAt, true); return turn(); }
+  slot.innerHTML = tryCard(tryAt, false);
+  tryT = setTimeout(live(() => {
+    slot.querySelector(".wcard").classList.add("open");
+    if (what === "both") tryT = setTimeout(live(turn), speed("sheetMs") + 700);
+  }), what === "both" ? 500 : 120);
+}
+let armAct = "", armT = 0;
+function twoStep(btn, name, fn) {
+  if (armAct === name && Date.now() - armT < 4000) { armAct = ""; return fn(); }
+  armAct = name; armT = Date.now();
+  const old = btn.textContent;
+  btn.textContent = "Press again to confirm";
+  setTimeout(() => { if (document.body.contains(btn)) btn.textContent = old; }, 4000);
+}
+
+// ---------- events ----------
+$("#view").addEventListener("click", ev => {
+  const t = ev.target;
+  if (drilling()) return D() ? drillClick(ev) : undefined;   // just saved: the next page is not drawn yet
+  const st = t.closest("[data-st]");
+  if (st) { WF.st = st.dataset.st; return filterWords(); }
+  const lvl = t.closest("[data-lvl]");
+  if (lvl) { WF.lv = lvl.dataset.lvl; return filterWords(); }
+  const gp = t.closest("[data-pat]");
+  if (gp) return openPat(gp.dataset.pat);
+  const row = t.closest(".wrow, .idx button");
+  if (row) return BY[row.dataset.k].g ? openPat(BY[row.dataset.k].g.id) : openWord(row.dataset.k);
+  const sq = mapAt(ev);
+  if (sq) return openWord(sq.e.k);
+  if (t.id === "whide") { S.set.hide = !S.set.hide; save(); t.textContent = S.set.hide ? "Show meanings" : "Hide meanings"; return paintWords(); }
+  const b = t.closest("[data-act]");
+  if (!b) return;
+  const a = b.dataset.act;
+  if (a === "size") { S.set.n = +b.dataset.n; save(); return renderStart(); }
+  if (a === "range") { if (route === "report") lookBack = b.dataset.r; else { S.set.range = b.dataset.r; save(); } untip(); $("#ranges").innerHTML = rangeButtons(); return drawGrowth(); }
+  if (a === "level") { Object.assign(WF, {q: "", st: "all", lv: b.dataset.lv, cat: "all", kind: "all"}); return go("words"); }
+  if (a === "gsize") { S.set.gn = +b.dataset.n; save(); return renderGStart(); }
+  if (a === "gstart") return beginGrammar();
+  if (a === "start") return begin();
+  if (a === "continue") return resume(box === "gcur" ? "gdrill" : "drill");
+  if (a === "finish-now") return twoStep(b, "fin", finishDrill);
+  if (a === "place") return twoStep(b, "place" + b.dataset.n, () => place(+b.dataset.n));
+  if (a === "home") return go("home");
+  if (a === "try") return tryMotion("both");
+  if (a === "speed0") { delete S.set.sheetMs; delete S.set.turnMs; save(); applyMotion(); document.querySelectorAll(".spd input").forEach(showSpeed); return tryMotion("both"); }
+  if (a === "replay") { fresh = true; return render(); }
+  if (a === "export") {
+    save(true);
+    const el = document.createElement("a");
+    el.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type: "application/json"}));
+    el.download = `vocab-zh-progress-${today()}.json`;
+    document.body.appendChild(el); el.click(); el.remove();
+    return;
+  }
+  if (a === "import") return $("#imp").click();
+  if (a === "syncon") {
+    const token = $("#synctoken").value.trim();
+    if (!token) return toast("Paste your GitHub token first.");
+    syncState = "";
+    sync.connect(token).then(() => {
+      if (syncState === "ok") toast("Sync is on."); else sync.disconnect();
+      if (route === "settings") renderSettings();
+    });
+    return;
+  }
+  if (a === "syncnow") return sync.run();
+  if (a === "syncoff") return twoStep(b, "syncoff", () => { sync.disconnect(); renderSettings(); });
+  if (a === "reset") return twoStep(b, "reset", () => { S = adopt(null); save(true); applyLook(); toast("All progress erased."); go("home"); });
+});
+$("#view").addEventListener("change", ev => {
+  const t = ev.target;
+  if (drilling()) return drillChange(ev);
+  if (t.id === "nsize") { const n = Math.max(1, Math.min(500, +t.value || 0)); if (n) { S.set.n = n; save(); renderStart(); } return; }
+  if (t.id === "wcat") { WF.cat = t.value; return filterWords(); }
+  if (t.id === "wkind") { WF.kind = t.value; return filterWords(); }
+  if (t.id === "wsort") { WF.sort = t.value; return filterWords(); }
+  if (t.id === "imp" && t.files[0]) {
+    const fr = new FileReader();
+    fr.onload = () => {
+      try {
+        const obj = JSON.parse(fr.result);
+        if (!isObj(obj) || !isObj(obj.w)) throw new Error("not a backup");
+        if (obj.app !== APP) return toast("This backup is from another app (the English one?). Nothing was changed.");
+        S = adopt(obj); save(true); applyLook(); toast("Backup loaded."); go("home");
+      } catch (e) { toast("This file is not a backup of this app. Nothing was changed."); }
+    };
+    fr.readAsText(t.files[0]);
+    t.value = "";   // the same file can be chosen again
+    return;
+  }
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    const n = Math.max(+t.min || 0, Math.min(+t.max || 1e9, +t.value || 0));
+    S.set[k] = t.type === "range" ? n : t.type === "number" ? Math.round(n) : "num" in t.dataset ? +t.value : t.value;
+    if (t.type === "number") t.value = S.set[k];
+    save(); toast("Saved.");
+    if (k === "theme") applyTheme();
+    if (t.type === "range") { applyMotion(); tryMotion(k); }
+  }
+});
+$("#view").addEventListener("input", ev => {
+  if (ev.target.id === "wq") { WF.q = ev.target.value; filterWords(); }
+  if (ev.target.type === "range") speedLabel(ev.target);
+});
+function speedLabel(t) { t.closest(".rng").querySelector("output").textContent = secs(+t.value); t.setAttribute("aria-valuetext", secs(+t.value)); }
+function showSpeed(t) { t.value = speed(t.dataset.set); speedLabel(t); }
+function drillClick(ev) {
+  const t = ev.target;
+  if (t.id === "mode") { S.set.mode = S.set.mode === "list" ? "card" : "list"; save(); return renderDrill(); }
+  if (t.id === "toggle") { shownAll = !shownAll; return renderDrill(); }
+  const rel = t.closest("[data-rel]");
+  if (rel) { rel.blur(); return say(relClip(rel.dataset)); }
+  if (!listMode()) {
+    const b = t.closest("[data-act]");
+    if (b && !String(getSelection())) act(b.dataset.act);
+    return;
+  }
+  // list: the example reads the sentence, anywhere else on the card reads the word
+  const d = t.closest(".item");
+  if (!d || t.closest(".checks") || String(getSelection())) return;
+  const m = t.closest(".mean");
+  if (m) { d.classList.toggle("open", !m.classList.toggle("hidden")); return; }
+  if (d.classList.contains("recall") && !d.classList.contains("open")) return;
+  const e = BY[S.cur.items[+d.dataset.i].k];
+  say((t.closest(".ex") ? exClip : wordClip)(e));
+}
+function drillChange(ev) {
+  const d = ev.target.closest(".item");
+  if (!d || !S.cur) return;
+  const i = +d.dataset.i, know = d.querySelector("input:not(.mast)"), mast = d.querySelector("input.mast");
+  if (ev.target === mast && mast.checked) know.checked = true;
+  if (ev.target === know && !know.checked) mast.checked = false;
+  S.cur.marks[i] = mast.checked ? 2 : know.checked ? 1 : 0;
+  save();
+  refreshList();
+}
+document.addEventListener("keydown", ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.target.closest && ev.target.closest("select, input, textarea, dialog")) return;
+  if (route === "home" && ev.code === "Enter" && !ev.repeat && !$("#dlg").open) {
+    if (ev.target.closest && ev.target.closest("#map, #ranges, summary")) return;
+    ev.preventDefault();
+    if (S.cur) resume(); else begin();
+    return;
+  }
+  if (route === "grammar" && ev.code === "Enter" && !ev.repeat && !$("#dlg").open && !(ev.target.closest && ev.target.closest("button, a"))) {
+    ev.preventDefault();
+    if (S.gcur) resume("gdrill"); else beginGrammar();
+    return;
+  }
+  if (!drilling() || listMode() || !D()) return;
+  const N = D().items.length;
+  const keyAct = !started ? {Space: "go", Enter: "go"}
+    : D().i >= N ? {ArrowLeft: "back", Enter: "save"}
+    : {Space: "show", Enter: "word", KeyJ: "no", KeyK: "know", KeyL: "master", KeyR: "word", KeyH: "ex", KeyN: "cpword", KeyM: "cpex", ArrowLeft: "back", ArrowRight: "next"};
+  const a = keyAct[ev.code];
+  if (!a) return;
+  ev.preventDefault();
+  if (ev.repeat && a !== "word" && a !== "ex") return;   // holding a key does not skip cards
+  act(a);
+});
+
+applyLook();
+render();
+if (sync.config()) sync.run();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (route === "home") drawGrowth(); });
+})();
+</script>
+</body>
+</html>
