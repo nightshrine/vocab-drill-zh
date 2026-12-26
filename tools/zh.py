@@ -24,6 +24,8 @@ EXTRA = {"一": ["yi1", "yi2", "yi4"], "不": ["bu4", "bu2"], "儿": ["er2"], "�
 
 def phon(base, tone, erhua=False):
     """音節（ü は v）→ Kokoro の音素"""
+    if base in ("n", "ng"):      # 嗯
+        base = "en"
     if base in Y:
         i, f = "", Y[base]
     else:
@@ -150,23 +152,27 @@ TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u"
 def mark(base, tone):
     """音節に声調記号を付ける（ü は v で渡す）"""
     s = base
+    if base in ("n", "ng") and 2 <= tone <= 4:      # 嗯
+        return "ńňǹ"[tone - 2] + base[1:]
     if 1 <= tone <= 4:
         p = next((s.find(c) for c in "aeo" if c in s), max(s.rfind(c) for c in "iuv"))
         s = s[:p] + TONES[s[p]][tone - 1] + s[p + 1:]
     return s.replace("v", "ü")
 
 
-def write(al, py):
-    """対応づけ（align の結果）から拼音を書き直す。大文字は、元の拼音 py の同じ語から写す"""
+def write(al, py, dash=()):
+    """対応づけ（align の結果）から拼音を書き直す。大文字は、元の拼音 py の同じ語から写す。dash は、前に「-」を入れる音節の番号（成語など）"""
     caps = [w[:1].isupper() for w in py.split(" ")]
     out, last = "", None
-    for c, base, tone, er, w, pu in al:
+    for i, (c, base, tone, er, w, pu) in enumerate(al):
         s = mark(base, tone) + ("r" if er else "")
         first = w != last
         if first:
             out += " " if out else ""
             if int(w) < len(caps) and w == int(w) and caps[int(w)]:
                 s = s[0].upper() + s[1:]
+        elif i in dash:
+            out += "-"
         elif s[0] in "aoeāáǎàōóǒòēéěè":
             out += "'"
         out += s + ("……" if "…" in pu else pu)
