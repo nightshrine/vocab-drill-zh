@@ -2203,9 +2203,13 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("online", () => { if (sync.config()) syncSoon(0); });
 window.addEventListener("storage", ev => {   // another tab saved
   if (ev.key !== KEY) return;
-  const at = stable(D());
+  const shown = () => stable([D(), listMode()]), was = shown();
   S = load();
-  if (!drilling() || stable(D()) !== at) render();
+  if (drilling()) {
+    if (shown() === was) return;
+    opened = false;   // the other tab moved on: the answer of the next card stays covered
+  }
+  render();
 });
 function syncSection() {
   const c = sync.config();
