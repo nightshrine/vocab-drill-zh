@@ -1,5 +1,7 @@
 # Vocab Drill 中文
 
+**2026-12-29 に [Vocab Drill](https://github.com/nightshrine/vocab-drill) の中文に移りました。** 今の公開先は https://nightshrine.github.io/vocab-drill/zh/ です。このリポジトリの `site/index.html` は、そこへ移すだけのページです。直すのは新しいリポジトリで行います。下は移る前の説明です。
+
 日本語を話す人が、中国語（普通話・簡体字）の単語を HSK の級の順に積み上げる、ブラウザだけで動く単語カードです。英語版の [Vocab Drill](https://github.com/nightshrine/vocab-drill) と同じ作り・同じ復習のルールで、記録は別々に保存されます。
 
 公開先: https://nightshrine.github.io/vocab-drill-zh/
